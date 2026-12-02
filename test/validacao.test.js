@@ -1,0 +1,33 @@
+const M=require('../src/calc.js');const mun=require('../src/data/municipios.json');
+const inp={phiA:35,gA:19,phiF:30,gF:18,cu:40,cl:5,fundacao:'betao',nf:false,alfa:0,beta:0,gc:25,H1:3.3,H2:0.5,A:0,B:0.3,C:2.9,D:0.3,q:10,C1:0,C2:0,C3:0,hf:0.3,psi2:0,passivo:true,
+municipio:281,classe:1,terreno:'D',dr:300,betao:'C25/30',cob:0.05,wmax:0.3,phiEq:12,dg:25,
+AS1:{d:16,s:15},AS2:{d:12,s:20},AS3:{d:12,s:20},AS4:{d:12,s:15},ASd:{d:12,s:15}};
+const R=M.calcular(inp,mun);
+const chk=[];const c=(n,v,e)=>chk.push([n,v,e,Math.abs(v-e)/Math.max(1e-9,Math.abs(e))]);
+const [a,b]=R.est;
+c('C1 Hd',a.Hd,62.25689417752011);c('C1 RHnd',a.desNd.Rd,95.24244510387021);c('C2 RHnd',b.desNd.Rd,68.23886963101984);
+c('C1 RHd',a.desD.Rd,142.36302937677792);c('C2 RHd',b.desD.Rd,113.89042350142232);c('C2 Hd',b.Hd,61.329628046371674);
+c('C1 Vd',a.Vd,246.58);c('C1 capNd',a.capNd.Rd,411.5626479183976);c('C2 capNd',b.capNd.Rd,253.93880858764123);
+c('C1 capD',a.capD.Rd,910.0883590262378);c('C2 capD',b.capD.Rd,452.5243549140404);
+c('smax',a.sigMax,136.21658608120862);c('smin C2',b.sigMin,18.423217747048003);
+c('Mdst',R.equ.Ed,102.83931693217954);c('Mstb',R.equ.Rd,347.735959056255);
+c('kh',R.sis.kh,0.191131498470948);c('kv',R.sis.kv,0.096);
+const [p,m]=R.sisCasos;
+c('Ved+',p.Ved,109.29436175819026);c('Ned+',p.Ned,270.25167999999996);c('Med+',p.Med,188.1830171944846);
+c('Frd coes +',p.desCoes.Rd,62.864343677043784);c('Frd coes -',m.desCoes.Rd,57.415258512843685);
+c('Frd atr +',p.desAtr.Rd,141.8453456335896);c('Frd atr -',m.desAtr.Rd,116.996525960552);
+c('smax s+',p.sigMax,194.71713663739334);c('smin s-',m.sigMin,-31.51919189392162);
+c('F coer +',p.anexoF.coerente.K,0.6278869764720412);c('F coer -',m.anexoF.coerente.K,0.3625583926161371);
+c('F inc +',p.anexoF.incoerente.K,1.0188237038039096);c('F inc -',m.anexoF.incoerente.K,1.573500100333173);
+c('EC7 Rd +',p.capEC7.Rd,306.9707694353731);c('EC7 Rd -',m.capEC7.Rd,224.79715320899092);
+c('Mrd +',p.Mrd,336.1610433639144);c('Msd +',p.Msd,91.94137255839904);c('Mrd -',m.Mrd,262.0653633639144);c('Msd -',m.Msd,78.08924286287396);
+const A=R.arm;
+[[0,2.4020248073519337,6.4723690211616045],[1,11.936132362765814,17.974143554715006],[2,33.364503973439724,34.84995006809268],[3,85.13104627809341,56.98491307215049]].forEach(([i,Mm,V])=>{c('par M'+i,A.par[i].M,Mm);c('par V'+i,A.par[i].V,V)});
+c('VRdc',A.par[3].VRdc,135.00360610801155);c('VRdcmin',A.par[3].VRdcmin,114.07617092118078);
+c('sap Minf',A.sap.inf.M,1.7593079310248165);c('sap Vinf',A.sap.inf.V,23.322830435890072);c('sap Msup',A.sap.sup.M,92.2781718975711);c('sap Vsup',A.sap.sup.V,4.857080435890111);
+c('AS1',A.AS1.req,8.263103826247841);c('AS1p',A.AS1.prov,13.404128655316452);c('AS2',A.AS2.req,3.351032163829113);c('AS4',A.AS4.req,6.0840000000000005);
+c('wk',A.fend.wk,0.1325645558857833);c('AsminF',A.fend.AsminF,3.823616715509743);c('Hdisp',A.disp.H,0.5);c('Smin',A.Smin,3);c('Smax',A.Smax,30);c('lb',A.lb,0.5);
+let bad=0;chk.forEach(([n,v,e,r])=>{if(r>1e-9){bad++;console.log('DIFF',n,v,e,r)}});
+console.log(chk.length,'checks,',bad,'diffs');
+console.log('lambda F coer',p.anexoF.coerente.lambda,m.anexoF.coerente.lambda,'inc',p.anexoF.incoerente.lambda,m.anexoF.incoerente.lambda);
+console.log('EC7 FS',p.capEC7.Rd/p.Ned,m.capEC7.Rd/m.Ned, 'zones',R.sis.z1,R.sis.z2, mun[281]);

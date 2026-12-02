@@ -1,0 +1,16 @@
+{
+  "name": "nrv-muros-l",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "NRV Muros L: cálculo de muros de suporte em L de betão armado (EC7, EC8, EC2).",
+  "author": "NRV Consultores de Engenharia · Dias DevSoft",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "test": "node test/validacao.test.js"
+  },
+  "devDependencies": {
+    "jspdf": "2.5.1",
+    "jspdf-autotable": "3.8.2"
+  }
+}

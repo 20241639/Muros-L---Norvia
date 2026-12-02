@@ -1,0 +1,1096 @@
+<title>NRV Muros L</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="{{LOGO}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: banda NRV no topo; coluna de dados à esquerda, desenho + verificações à direita, separadores para o detalhe. */
+:root {
+  --nrv: #014B96; --nrv-ink: #013a75; --nrv-soft: #e7eef7;
+  --bg: #f3f6fa; --panel: #ffffff; --fg: #15202e; --muted: #5a6779; --line: #dde4ee;
+  --ok: #17803d; --ok-bg: #e5f4ea; --ko: #c62828; --ko-bg: #fbe8e8; --warn: #a86200; --warn-bg: #fdf1df;
+  --soil: #c9a46a; --soil-2: #e8d6b4; --conc: #a7b1bd; --water: #2f7fd1;
+  --f-head: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --s1: #1f63b8; --s2: #2a9d8f; --s3: #d07a1f; --s4: #a23b72; --grid: #e8edf3;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 14px/1.45 var(--f-body); }
+.band { background: var(--panel); border-bottom: 1px solid var(--line); box-shadow: 0 1px 0 rgba(1,75,150,.04); }
+.band::after { content: ""; display: block; height: 4px; background: linear-gradient(90deg, #014B96 0 70%, #4f8fd0 70% 85%, #b9d3ee 85%); }
+.band .in { display: flex; align-items: center; gap: 14px; padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 1680px; margin: 0 auto; flex-wrap: wrap; }
+.lockup { display: flex; align-items: center; gap: 16px; padding-right: 20px; margin-right: 6px; border-right: 1px solid var(--line); height: 50px; }
+.lockup .mark { display: flex; align-items: center; gap: 10px; }
+.lockup .mark img { width: 50px; height: 50px; display: block; border-radius: 3px; }
+.lockup .mark b { font: 800 2.3rem/1 Arial, Helvetica, var(--f-head); color: #014B96; letter-spacing: .02em; }
+.lockup .tag { display: flex; flex-direction: column; justify-content: center; gap: 3px; height: 50px; padding-left: 16px; border-left: 2px solid #014B96; font: 700 1rem/1.15 var(--f-head); color: #014B96; letter-spacing: .1em; text-transform: uppercase; }
+.lockup .tag span:last-child { color: var(--muted); font-weight: 600; }
+@media (max-width: 640px) { .lockup { border-right: 0; height: 42px; } .lockup .mark img { width: 42px; height: 42px; } .lockup .mark b { font-size: 1.95rem; } .lockup .tag { height: 42px; font-size: .82rem; } }
+.band h1 { font: 600 1.6rem/1.1 var(--f-head); margin: 0 0 4px; letter-spacing: .01em; text-wrap: balance; color: var(--fg); }
+.band .sub { font-size: .86rem; color: var(--muted); letter-spacing: .05em; }
+.band .sp { flex: 1; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.actions .lbl { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-right: 2px; }
+.btn { font: 600 .85rem var(--f-body); border-radius: 6px; padding: 8px 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #014B96; background: #014B96; color: #fff; }
+.btn:hover { background: #013a75; }
+.btn.ghost { background: var(--panel); color: #014B96; }
+.btn.ghost:hover { background: var(--nrv-soft); }
+.btn[disabled] { opacity: .55; cursor: progress; }
+.btn svg { width: 15px; height: 15px; }
+.toast { font-size: .8rem; color: var(--muted); min-height: 1em; flex-basis: 100%; text-align: right; }
+.toast.err { color: var(--ko); }
+.toast:empty { display: none; }
+.wrap { max-width: 1680px; margin: 0 auto; padding-block: 18px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+.inputs { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.inputs details { border-bottom: 1px solid var(--line); }
+.inputs details:last-child { border-bottom: 0; }
+.inputs summary { cursor: pointer; list-style: none; padding: 11px 14px; font: 600 .95rem var(--f-head); letter-spacing: .03em; text-transform: uppercase; color: var(--nrv-ink); display: flex; justify-content: space-between; }
+.inputs summary::after { content: "+"; font-family: var(--f-num); color: var(--muted); margin-left: auto; }
+.inputs summary { justify-content: flex-start; align-items: center; gap: 8px; }
+.info { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #014B96; background: var(--panel); color: #014B96; font: italic 700 12px/1 Georgia, "Times New Roman", serif; display: inline-grid; place-items: center; cursor: pointer; padding: 0; text-transform: none; letter-spacing: 0; vertical-align: 1px; }
+.info:hover, .info:focus-visible { background: #014B96; color: #fff; }
+.fields h4 { display: flex; align-items: center; gap: 8px; }
+label.f > span .info { width: 17px; height: 17px; font-size: 10.5px; margin-left: 4px; vertical-align: 0; }
+.card h2 .info { margin-left: 8px; vertical-align: 2px; }
+.hlp { width: min(980px, 100%); }
+.hlp-bd { padding: 14px 18px; display: flex; flex-direction: column; gap: 16px; max-height: calc(100vh - 190px); overflow-y: auto; }
+.hlp-bd .tipbox { background: var(--nrv-soft); border-left: 3px solid #014B96; padding: 8px 12px; font-size: .86rem; border-radius: 0 6px 6px 0; }
+.hlp-bd > * { flex-shrink: 0; }
+.hlp-bd figure { flex-shrink: 0; margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+.hlp-bd figure img { display: block; width: 100%; height: auto; max-width: 100%; object-fit: contain; }
+.hlp-bd figcaption { font-size: .8rem; color: var(--muted); padding: 7px 10px; border-top: 1px solid var(--line); background: var(--bg); }
+.hlp-nav { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 18px 0; }
+.hlp-nav button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 4px 11px; font: 600 .78rem var(--f-body); color: var(--muted); cursor: pointer; }
+.hlp-nav button[aria-pressed="true"] { border-color: #014B96; color: #014B96; background: var(--nrv-soft); }
+.inputs details[open] summary::after { content: "−"; }
+.inputs summary::-webkit-details-marker { display: none; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 2px 14px 14px; }
+.fields .full { grid-column: 1 / -1; }
+.fields h4 { grid-column: 1 / -1; margin: 6px 0 0; font: 600 .78rem var(--f-body); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+label.f { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; color: var(--muted); min-width: 0; }
+label.f span b { color: var(--fg); font-weight: 600; }
+input, select { font: 400 .92rem var(--f-num); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; width: 100%; min-width: 0; }
+select { font-family: var(--f-body); }
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--nrv); outline-offset: 1px; }
+.unit { font-family: var(--f-num); font-size: .72rem; color: var(--muted); }
+.bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.hint { grid-column: 1 / -1; font-size: .78rem; color: var(--muted); }
+.main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: stretch; }
+.top > .card { display: flex; flex-direction: column; }
+.top > .card > .scroll { margin-bottom: 14px; }
+@media (min-width: 1451px) {
+  .top > .card { contain: size; }
+  .top > .card > .scroll { flex: 1 1 0; min-height: 120px; overflow-y: auto; scrollbar-width: thin; }
+  .top > .card > .scroll th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
+}
+@media (min-width: 1151px) and (max-width: 1450px) {
+  .top .col { display: contents; }
+  .top > .card { grid-column: 1 / -1; }
+}
+.col > section:last-child { flex: 1; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.stat { background: var(--bg); border-radius: 6px; padding: 7px 10px; }
+.stat span { display: block; font-size: .74rem; color: var(--muted); }
+.stat b { font: 500 .95rem var(--f-num); white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--fg); }
+@media (max-width: 1150px) { .top { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+.card h2 { font: 600 1.05rem var(--f-head); margin: 0 0 10px; letter-spacing: .02em; text-transform: uppercase; color: var(--nrv-ink); }
+.card h3 { font: 600 .95rem var(--f-head); margin: 18px 0 8px; letter-spacing: .02em; }
+.card h3:first-child { margin-top: 0; }
+svg text { font-family: var(--f-num); }
+#dwg text { font-family: var(--f-body); }
+.verdict { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; font-weight: 500; }
+.verdict.ok { background: var(--ok-bg); color: var(--ok); }
+.verdict.ko { background: var(--ko-bg); color: var(--ko); }
+.checks { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.checks.press td { vertical-align: top; line-height: 1.45; } .checks.press td:first-child { width: 24%; font-weight: 600; color: var(--nrv-ink); }
+.checks td, .checks th { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.checks th { font: 600 .72rem var(--f-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.checks td.n, .checks th.n { text-align: right; font-family: var(--f-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.checks .ck { width: 26px; padding-right: 0; }
+.checks .ck input { width: 15px; height: 15px; margin: 0; vertical-align: middle; accent-color: #014B96; cursor: pointer; }
+.checks tr.off td:not(.ck) { opacity: .42; }
+.checks tr.off td:not(.ck) .pill { filter: grayscale(1); }
+.checks tr.grp td { font: 600 .76rem var(--f-body); text-transform: uppercase; letter-spacing: .06em; color: var(--nrv-ink); background: var(--nrv-soft); border-bottom: 0; }
+.pill { display: inline-block; min-width: 34px; text-align: center; font: 600 .72rem var(--f-num); padding: 2px 7px; border-radius: 999px; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.ko { background: var(--ko-bg); color: var(--ko); }
+.pill.na { background: var(--line); color: var(--muted); }
+.pill.gov { background: var(--nrv); color: #fff; margin-left: 4px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: -4px -16px 14px; padding: 0 12px; overflow-x: auto; }
+.tabs button { font: 600 .9rem var(--f-head); letter-spacing: .03em; text-transform: uppercase; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 10px 8px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--nrv-ink); border-bottom-color: var(--nrv); }
+.scroll { overflow-x: auto; }
+.kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px 16px; margin-bottom: 8px; }
+.kv div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dotted var(--line); padding: 3px 0; font-size: .84rem; }
+.kv div span:first-child { color: var(--muted); }
+.kv div span:last-child { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+.note { font-size: .82rem; color: var(--muted); max-width: 75ch; }
+.flag { border-left: 3px solid var(--warn); background: var(--warn-bg); padding: 8px 12px; border-radius: 0 6px 6px 0; font-size: .84rem; margin: 8px 0; color: var(--fg); }
+.flag b { color: var(--warn); }
+.warns:empty { display: none; }
+.warns { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.formula { font-family: var(--f-num); font-size: .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 6px 9px; display: inline-block; margin: 2px 0 8px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .76rem; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+.col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 1150px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+.card .lead { font-size: .8rem; color: var(--muted); margin: -4px 0 8px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart text { font-family: var(--f-body); }
+.chart .num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+.chart [data-tip] { cursor: default; }
+.chart [data-tip]:hover { opacity: .8; }
+.tip { position: fixed; z-index: 50; pointer-events: none; background: var(--fg); color: var(--panel); font: 500 .78rem/1.35 var(--f-body); padding: 6px 9px; border-radius: 5px; max-width: 280px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.dlg-bg { position: fixed; inset: 0; z-index: 40; background: rgba(13, 30, 52, .38); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
+.dlg { background: var(--panel); border-radius: 10px; width: min(760px, 100%); box-shadow: 0 18px 50px rgba(1, 30, 70, .28); overflow: hidden; }
+.dlg-hd { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 4px solid #014B96; }
+.dlg-hd img { width: 34px; height: 34px; }
+.dlg-hd h2 { margin: 0; font: 600 1.2rem var(--f-head); color: var(--fg); }
+.dlg-hd p { margin: 0; font-size: .8rem; color: var(--muted); }
+.dlg-bd { padding: 14px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 18px; }
+.dlg fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px 10px; margin: 0; min-width: 0; }
+.dlg fieldset[disabled] { opacity: .5; }
+.dlg legend { font: 600 .82rem var(--f-head); text-transform: uppercase; letter-spacing: .05em; color: #014B96; padding: 0 4px; }
+.dlg label.ck { display: flex; gap: 8px; align-items: flex-start; font-size: .86rem; padding: 3px 0; cursor: pointer; }
+.dlg label.ck input { width: 15px; height: 15px; flex: none; margin-top: 3px; accent-color: #014B96; }
+.dlg label.grp { font-weight: 600; border-bottom: 1px dotted var(--line); padding-bottom: 5px; margin-bottom: 3px; }
+.fmt { display: flex; gap: 6px; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; }
+.fmt span { font-size: .8rem; color: var(--muted); margin-right: 4px; }
+.fmt label { border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; font-weight: 600; font-size: .86rem; }
+.fmt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fmt input:checked + b { color: #014B96; }
+.fmt label:has(input:checked) { border-color: #014B96; background: var(--nrv-soft); }
+.fmt label:has(input:focus-visible) { outline: 2px solid #014B96; outline-offset: 1px; }
+.dlg-note { grid-column: 1 / -1; margin: 0; font-size: .82rem; color: var(--muted); background: var(--nrv-soft); border-left: 3px solid #014B96; padding: 7px 10px; border-radius: 0 6px 6px 0; }
+.dlg-ft { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--bg); }
+.dlg-ft .sp { flex: 1; }
+.linkbtn { background: none; border: 0; color: #014B96; font: 600 .82rem var(--f-body); cursor: pointer; padding: 4px 6px; }
+.foot { grid-column: 1 / -1; font-size: .78rem; color: var(--muted); text-align: center; border-top: 1px solid var(--line); padding-top: 12px; }
+@media (prefers-reduced-motion: no-preference) { .pill, .verdict { transition: background-color .2s, color .2s; } }
+</style>
+
+<div class="band"><div class="in">
+  <div class="lockup" role="img" aria-label="NRV Consultores de Engenharia"><div class="mark"><img src="{{LOGO}}" alt=""><b>NRV</b></div><div class="tag"><span>Consultores</span><span>de Engenharia</span></div></div>
+  <div>
+    <h1>Muros de Suporte em Consola</h1>
+    <div class="sub">PERFIL EM L · EC7 · EC8 (ANEXO NACIONAL PT) · EC2</div>
+  </div>
+  <div class="sp"></div>
+  <div class="actions">
+    <span class="lbl">Relatório</span>
+    <button type="button" class="btn" data-fmt="pdf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>PDF</button>
+    <button type="button" class="btn" data-fmt="docx"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Word</button>
+    <button type="button" class="btn" data-fmt="html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>HTML</button>
+    <span class="lbl" style="margin-left:8px">Cálculo</span>
+    <button type="button" class="btn ghost" id="btnSaveJson" title="Guardar todos os dados num ficheiro .json">Guardar JSON</button>
+    <button type="button" class="btn ghost" id="btnOpenJson" title="Abrir um cálculo guardado em .json">Abrir JSON</button>
+    <input type="file" id="fileJson" accept=".json,application/json" hidden>
+    <button type="button" class="btn ghost" id="btnReset" title="Repor os dados iniciais">Repor dados</button>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</div></div>
+
+<div class="wrap">
+  <form class="inputs" id="frm" autocomplete="off">
+    <details open><summary>Relatório</summary>
+      <div class="fields">
+        <label class="f full"><span>Obra</span><input id="m_obra" type="text" placeholder="Nome da obra" style="font-family:var(--f-body)"></label>
+        <label class="f full"><span>Cliente</span><input id="m_cliente" type="text" style="font-family:var(--f-body)"></label>
+        <label class="f"><span>Elemento</span><input id="m_elemento" type="text" style="font-family:var(--f-body)"></label>
+        <label class="f"><span>Referência</span><input id="m_ref" type="text" style="font-family:var(--f-body)"></label>
+        <label class="f"><span>Autor</span><input id="m_autor" type="text" style="font-family:var(--f-body)"></label>
+        <label class="f"><span>Verificado por</span><input id="m_verif" type="text" style="font-family:var(--f-body)"></label>
+        <label class="f"><span>Data</span><input id="m_data" type="date"></label>
+        <label class="f"><span>Revisão</span><input id="m_rev" type="text" style="font-family:var(--f-body)"></label>
+        <div class="hint">Estes dados entram no cabeçalho e na capa dos relatórios PDF, Word e HTML.</div>
+      </div>
+    </details>
+    <details open><summary><span>Solos</span><button type="button" class="info" data-help="solos" aria-label="Ajuda de preenchimento: Solos" title="Ajuda de preenchimento">i</button></summary>
+      <div class="fields">
+        <h4>Aterro (tardoz)</h4>
+        <label class="f"><span>φ' aterro <span class="unit">°</span></span><input id="phiA" type="number" step="0.5"></label>
+        <label class="f"><span>γ aterro <span class="unit">kN/m³</span></span><input id="gA" type="number" step="0.5"></label>
+        <h4>Solo de fundação</h4>
+        <label class="f"><span>φ' fundação <span class="unit">°</span></span><input id="phiF" type="number" step="0.5"></label>
+        <label class="f"><span>γ fundação <span class="unit">kN/m³</span></span><input id="gF" type="number" step="0.5"></label>
+        <label class="f"><span>c<sub>u</sub> <span class="unit">kPa</span></span><input id="cu" type="number" step="1"></label>
+        <label class="f"><span>c' <span class="unit">kPa</span></span><input id="cl" type="number" step="0.5"></label>
+        <label class="f full" for="fundacao"><span>Tipo de fundação (ângulo δ na base)<button type="button" class="info" data-help="fundacao" aria-label="Ajuda: tipo de fundação" title="Ajuda de preenchimento">i</button></span>
+          <select id="fundacao"><option value="betao">Betão moldado no local (δ = φ')</option><option value="pref">Pré-fabricada, baixa rugosidade (δ = 2/3 φ')</option></select></label>
+        <label class="f full"><span>Nível freático ao nível da fundação</span>
+          <select id="nf"><option value="0">Não</option><option value="1">Sim (γ' = γ − 10)</option></select></label>
+        <details class="full" style="border:0"><summary style="padding:4px 0;font-size:.8rem">Valores típicos sem estudo geotécnico</summary>
+          <div class="scroll"><table class="checks" id="tblSolos"></table></div></details>
+      </div>
+    </details>
+    <details open><summary><span>Geometria</span><button type="button" class="info" data-help="geo" aria-label="Ajuda de preenchimento: Geometria" title="Ajuda de preenchimento">i</button></summary>
+      <div class="fields">
+        <label class="f"><span>H1 altura do paramento <span class="unit">m</span></span><input id="H1" type="number" step="0.05" min="0.5"></label>
+        <label class="f"><span>H2 espessura da sapata <span class="unit">m</span></span><input id="H2" type="number" step="0.05" min="0.1"></label>
+        <label class="f"><span>A biqueira <span class="unit">m</span></span><input id="A" type="number" step="0.05" min="0"></label>
+        <label class="f"><span>B base do paramento <span class="unit">m</span></span><input id="B" type="number" step="0.05" min="0.1"></label>
+        <label class="f"><span>C calcanhar <span class="unit">m</span></span><input id="C" type="number" step="0.05" min="0"></label>
+        <label class="f"><span>D topo do paramento <span class="unit">m</span></span><input id="D" type="number" step="0.05" min="0.1"></label>
+        <label class="f"><span>α base com a horizontal <span class="unit">°</span></span><input id="alfa" type="number" step="1" min="0"></label>
+        <label class="f"><span>β inclinação do terreno <span class="unit">°</span></span><input id="beta" type="number" step="1" min="0"></label>
+        <label class="f"><span>γ betão <span class="unit">kN/m³</span></span><input id="gc" type="number" step="0.5"></label>
+        <h4>Dente <button type="button" class="info" data-help="dente" aria-label="Ajuda: dente" title="Ajuda de preenchimento">i</button></h4>
+        <label class="f"><span>C1 distância à biqueira <span class="unit">m</span></span><input id="C1" type="number" step="0.05" min="0"></label>
+        <label class="f"><span>C2 largura <span class="unit">m</span></span><input id="C2" type="number" step="0.05" min="0"></label>
+        <label class="f"><span>C3 altura <span class="unit">m</span></span><input id="C3" type="number" step="0.05" min="0"></label>
+        <div class="hint" id="hintGeo"></div>
+      </div>
+    </details>
+    <details open><summary><span>Ações</span><button type="button" class="info" data-help="acoes" aria-label="Ajuda de preenchimento: Ações" title="Ajuda de preenchimento">i</button></summary>
+      <div class="fields">
+        <label class="f"><span>q sobrecarga <span class="unit">kN/m²</span></span><input id="q" type="number" step="1"></label>
+        <label class="f"><span>ψ2 sobrecarga (sismo)</span><input id="psi2" type="number" step="0.1" min="0" max="1"></label>
+        <label class="f"><span>hf terras à frente (sismo) <span class="unit">m</span></span><input id="hf" type="number" step="0.05" min="0"></label>
+        <label class="f"><span>Impulso passivo (½)</span><select id="passivo"><option value="1">Considerar</option><option value="0">Não considerar</option></select></label>
+        <h4>Deslizamento sísmico (opções) <button type="button" class="info" data-help="dente" aria-label="Ajuda: deslizamento sísmico" title="Ajuda de preenchimento">i</button></h4>
+        <label class="f"><span>Passivo E<sub>p;d</sub> à frente</span><select id="sEp"><option value="0">Não considerar</option><option value="1">Considerar</option></select></label>
+        <label class="f"><span>Dente (plano sob o dente)</span><select id="sDente"><option value="0">Não considerar</option><option value="1">Considerar</option></select></label>
+        <label class="f"><span>Fração do passivo <span class="unit">%</span></span><input id="epFrac" type="number" step="5" min="0" max="100"></label>
+        <label class="f"><span>Profundidade a ignorar <span class="unit">m</span></span><input id="hIgn" type="number" step="0.05" min="0"></label>
+        <div class="hint">Desligadas por defeito. O passivo atua na altura H2 + hf (menos a profundidade a ignorar); o dente acrescenta a altura C3.</div>
+      </div>
+    </details>
+    <details open><summary><span>Ação sísmica</span><button type="button" class="info" data-help="sismo" aria-label="Ajuda de preenchimento: Ação sísmica" title="Ajuda de preenchimento">i</button></summary>
+      <div class="fields">
+        <label class="f full"><span>Localização (EN 1998-1 NA 3.2.1)</span><select id="municipio"></select></label>
+        <label class="f full" for="classe"><span>Classe de importância (NA 4.2.5)<button type="button" class="info" data-help="classe" aria-label="Ajuda: classe de importância" title="Ajuda de preenchimento">i</button></span>
+          <select id="classe"><option value="0">I · importância desprezável, muros agrícolas</option><option value="1">II · muros correntes</option><option value="2">III · colapso com graves prejuízos</option><option value="3">IV · resistência vital (hospitais, vias principais)</option></select></label>
+        <label class="f full"><span>Tipo de terreno (EN 1998-1 3.1.2)</span>
+          <select id="terreno"><option value="A">A · rocha</option><option value="B">B · areia muito compacta / argila muito rija</option><option value="C">C · areia compacta / argila rija</option><option value="D">D · solos soltos a médios / coesivos moles</option><option value="E">E · aluvião sobre estrato rígido</option></select></label>
+        <label class="f"><span>Deslocamento admissível d<sub>r</sub> <span class="unit">mm</span></span><input id="dr" type="number" step="10" min="0"></label>
+        <label class="f" for="tipoF"><span>Anexo F: tipo de solo<button type="button" class="info" data-help="anexoF" aria-label="Ajuda: Anexo F" title="Ajuda de preenchimento">i</button></span><select id="tipoF"><option value="coerente">Coerente</option><option value="incoerente">Incoerente</option></select></label>
+      </div>
+    </details>
+    <details><summary><span>Armaduras (EC2)</span><button type="button" class="info" data-help="arm" aria-label="Ajuda de preenchimento: armaduras" title="Ajuda de preenchimento">i</button></summary>
+      <div class="fields">
+        <label class="f"><span>Betão</span><select id="betao"></select></label>
+        <label class="f"><span>Classe de exposição</span><select id="expo"><option>XC1</option><option>XC2</option><option>XC3</option><option>XC4</option><option>XS1</option><option>XD1</option></select></label>
+        <label class="f"><span>Recobrimento <span class="unit">m</span></span><input id="cob" type="number" step="0.005" min="0.015"></label>
+        <label class="f"><span>w<sub>máx</sub> <span class="unit">mm</span></span><input id="wmax" type="number" step="0.05" min="0.1"></label>
+        <label class="f"><span>Ø equivalente <span class="unit">mm</span></span><input id="phiEq" type="number" step="1"></label>
+        <label class="f"><span>Ø máx. agregado <span class="unit">mm</span></span><input id="dg" type="number" step="1"></label>
+        <h4>Varões adotados (Ø mm // espaçamento cm)</h4>
+        <div class="f full"><span class="unit">AS1 principal do paramento (tardoz)</span><div class="bar"><select id="AS1d"></select><select id="AS1s"></select></div></div>
+        <div class="f full"><span class="unit">AS2 paramento (face exterior)</span><div class="bar"><select id="AS2d"></select><select id="AS2s"></select></div></div>
+        <div class="f full"><span class="unit">AS3 distribuição</span><div class="bar"><select id="AS3d"></select><select id="AS3s"></select></div></div>
+        <div class="f full"><span class="unit">AS4 sapata (inferior)</span><div class="bar"><select id="AS4d"></select><select id="AS4s"></select></div></div>
+        <div class="f full"><span class="unit">Armadura reduzida para dispensa de AS1</span><div class="bar"><select id="ASdd"></select><select id="ASds"></select></div></div>
+      </div>
+    </details>
+  </form>
+
+  <div class="main">
+    <div class="top">
+      <div class="col">
+      <section class="card">
+        <h2>Secção</h2>
+        <div class="scroll"><svg id="dwg" viewBox="0 0 520 430" width="100%" role="img" aria-label="Secção transversal do muro à escala"></svg></div>
+        <div class="legend"><span><i style="background:var(--conc)"></i>Betão</span><span><i style="background:var(--soil-2)"></i>Aterro sobre o calcanhar</span><span><i style="background:var(--nrv)"></i>Impulsos (C1)</span></div>
+      </section>
+      <section class="card">
+        <h2>Fatores de segurança</h2>
+        <p class="lead">Valor mínimo de cada verificação entre combinações. A linha a tracejado marca FS = 1.</p>
+        <div class="chart" id="chFS"></div>
+        <div class="stats" id="stats"></div>
+      </section>
+      </div>
+      <section class="card">
+        <h2>Verificações<button type="button" class="info" data-help="verif" aria-label="Ajuda: verificações" title="Fórmulas das verificações">i</button></h2>
+        <div id="verdict" class="verdict"></div>
+        <div class="warns" id="warns"></div>
+        <div class="scroll"><table class="checks" id="tblCheck"></table></div>
+      </section>
+    </div>
+    <div class="duo">
+      <section class="card">
+        <h2>Tensões no solo</h2>
+        <p class="lead">Distribuição linear sob a base, da biqueira (O) ao calcanhar.</p>
+        <div class="chart" id="chSig"></div>
+      </section>
+      <section class="card">
+        <h2>Esforços no paramento</h2>
+        <p class="lead">Envolvente de cálculo ao longo da altura, a partir do topo.</p>
+        <div class="chart" id="chPar"></div>
+      </section>
+    </div>
+    <section class="card">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="est" aria-selected="true">Estático · EC7</button>
+        <button type="button" role="tab" data-tab="sis" aria-selected="false">Sísmico · EC8</button>
+        <button type="button" role="tab" data-tab="arm" aria-selected="false">Armaduras · EC2</button>
+        <button type="button" role="tab" data-tab="notas" aria-selected="false">Pressupostos</button>
+      </div>
+      <div id="tab-est" role="tabpanel"></div>
+      <div id="tab-sis" role="tabpanel" hidden></div>
+      <div id="tab-arm" role="tabpanel" hidden></div>
+      <div id="tab-notas" role="tabpanel" hidden></div>
+    </section>
+  </div>
+  <div class="foot">Copyright © NRV 2026 - 2027 · Dias DevSoft</div>
+</div>
+
+<div class="dlg-bg" id="dlg" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+    <div class="dlg-hd"><img src="{{LOGO}}" alt=""><div><h2 id="dlgT">Exportar relatório de cálculo</h2><p>Escolha o formato e o que entra no relatório. A escolha fica guardada para a próxima vez.</p></div></div>
+    <div class="dlg-bd" id="dlgBody">
+      <p class="dlg-note">As verificações a incluir escolhem-se nas caixas do quadro <b>Verificações</b> (por linha ou por grupo). Aqui escolhe as restantes partes do relatório.</p>
+      <div class="fmt" role="radiogroup" aria-label="Formato"><span>Formato</span>
+        <label><input type="radio" name="fmt" value="pdf"><b>PDF</b></label>
+        <label><input type="radio" name="fmt" value="docx"><b>Word</b></label>
+        <label><input type="radio" name="fmt" value="html"><b>HTML</b></label>
+      </div>
+    </div>
+    <div class="dlg-ft">
+      <button type="button" class="linkbtn" id="dlgAll">Marcar tudo</button>
+      <button type="button" class="linkbtn" id="dlgNone">Desmarcar tudo</button>
+      <span class="sp"></span>
+      <button type="button" class="btn ghost" id="dlgCancel">Cancelar</button>
+      <button type="button" class="btn" id="dlgGo">Gerar relatório</button>
+    </div>
+  </div>
+</div>
+<div class="dlg-bg" id="hlp" hidden>
+  <div class="dlg hlp" role="dialog" aria-modal="true" aria-labelledby="hlpT">
+    <div class="dlg-hd"><img src="{{LOGO}}" alt=""><div><h2 id="hlpT">Ajuda de preenchimento</h2><p>Figuras explicativas dos dados.</p></div></div>
+    <div class="hlp-nav" id="hlpNav"></div>
+    <div class="hlp-bd" id="hlpBody"></div>
+    <div class="dlg-ft"><span class="sp"></span><button type="button" class="btn" id="hlpClose">Fechar</button></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>{{CALC}}</script>
+<script>{{REPORT}}</script>
+<script>
+var MUN = {{MUN}};
+var EXEMPLO = { phiA: 35, gA: 19, phiF: 30, gF: 18, cu: 40, cl: 5, fundacao: 'betao', nf: '0', H1: 3.3, H2: 0.5, A: 0, B: 0.3, C: 2.9, D: 0.3, alfa: 0, beta: 0, gc: 25, C1: 0, C2: 0, C3: 0,
+  q: 10, psi2: 0, hf: 0.3, passivo: '1', sEp: '0', sDente: '0', epFrac: 50, hIgn: 0, municipio: '281', classe: '1', terreno: 'D', dr: 300, tipoF: 'coerente',
+  betao: 'C25/30', expo: 'XC2', cob: 0.05, wmax: 0.3, phiEq: 12, dg: 25,
+  AS1d: '16', AS1s: '15', AS2d: '12', AS2s: '20', AS3d: '12', AS3s: '20', AS4d: '12', AS4s: '15', ASdd: '12', ASds: '15' };
+var SOLOS = [['Turfa / solo orgânico','5–15','<1','≈0','8–12','15–20'],['Argila muito mole','10–25','4–6','≈2','14–16','18–22'],['Argila mole','25–50','6–8','≈5','16–18','20–25'],['Argila média','50–100','7–9','5–10','17–19','22–28'],['Argila rija','100–200','8–10','10–20','18–20','25–30'],['Argila muito rija','200–400','9–11','20–30','19–21','28–32'],['Silte mole','15–30','6–8','≈2','16–18','18–22'],['Silte médio','30–60','7–9','5–10','17–19','20–25'],['Silte rijo','60–120','8–10','10–15','18–20','22–28'],['Terra vegetal','15–40','4–8','2–5','14–18','18–22'],['Areia fofa','–','9–10','–','18–19','28–32'],['Areia média','–','9–11','–','18–20','30–34'],['Areia densa','–','10–11','–','19–21','35–38'],['Cascalho','–','10–11','–','19–21','35–40'],['Brita bem graduada','–','10–12','–','19–22','40–45'],['Saibro (granular)','–','9–10','–','18–20','30–36']];
+var KEY = 'nrv-muros-l-v1';
+var $ = function (id) { return document.getElementById(id); };
+var nf = function (v, d) { if (v === null || v === undefined || !isFinite(v)) return '—'; return v.toLocaleString('pt-PT', { minimumFractionDigits: d === undefined ? 2 : d, maximumFractionDigits: d === undefined ? 2 : d }); };
+
+// Preencher listas
+(function () {
+  var sel = $('municipio');
+  MUN.forEach(function (m, i) { var o = document.createElement('option'); o.value = i; o.textContent = m[0]; sel.appendChild(o); });
+  Object.keys(MurosCalc.BETAO).forEach(function (k) { var o = document.createElement('option'); o.textContent = k; $('betao').appendChild(o); });
+  ['AS1', 'AS2', 'AS3', 'AS4', 'ASd'].forEach(function (p) {
+    [6, 8, 10, 12, 16, 20, 25].forEach(function (d) { var o = document.createElement('option'); o.value = d; o.textContent = 'Ø' + d; $(p + 'd').appendChild(o); });
+    [7.5, 10, 12.5, 15, 20, 25, 30].forEach(function (s) { var o = document.createElement('option'); o.value = s; o.textContent = '// ' + nf(s, s % 1 ? 1 : 0) + ' cm'; $(p + 's').appendChild(o); });
+  });
+  var t = '<tr><th>Solo</th><th class="n">c<sub>u</sub></th><th class="n">γ\'</th><th class="n">c\'</th><th class="n">γ</th><th class="n">φ\'</th></tr>';
+  SOLOS.forEach(function (r) { t += '<tr><td>' + r[0] + '</td>' + r.slice(1).map(function (v) { return '<td class="n">' + v + '</td>'; }).join('') + '</tr>'; });
+  $('tblSolos').innerHTML = t;
+})();
+
+var IDS = Object.keys(EXEMPLO);
+var META = ['obra', 'cliente', 'elemento', 'ref', 'autor', 'verif', 'data', 'rev'];
+var LAST = null;
+function setForm(v) { IDS.forEach(function (k) { if ($(k)) $(k).value = v[k]; }); }
+function readForm() {
+  var o = {}; IDS.forEach(function (k) { o[k] = $(k).value; }); return o;
+}
+function toInput(f) {
+  var n = function (k) { var v = parseFloat(String(f[k]).replace(',', '.')); return isFinite(v) ? v : 0; };
+  return {
+    phiA: n('phiA'), gA: n('gA'), phiF: n('phiF'), gF: n('gF'), cu: n('cu'), cl: n('cl'), fundacao: f.fundacao, nf: f.nf === '1',
+    H1: n('H1'), H2: n('H2'), A: n('A'), B: n('B'), C: n('C'), D: n('D'), alfa: n('alfa'), beta: n('beta'), gc: n('gc'), C1: n('C1'), C2: n('C2'), C3: n('C3'),
+    q: n('q'), psi2: n('psi2'), hf: n('hf'), passivo: f.passivo === '1', sEp: f.sEp === '1', sDente: f.sDente === '1', epFrac: n('epFrac') / 100, hIgn: n('hIgn'), municipio: parseInt(f.municipio, 10), classe: parseInt(f.classe, 10), terreno: f.terreno, dr: n('dr'),
+    betao: f.betao, cob: n('cob'), wmax: n('wmax'), phiEq: n('phiEq'), dg: n('dg'),
+    AS1: { d: n('AS1d'), s: n('AS1s') }, AS2: { d: n('AS2d'), s: n('AS2s') }, AS3: { d: n('AS3d'), s: n('AS3s') }, AS4: { d: n('AS4d'), s: n('AS4s') }, ASd: { d: n('ASdd'), s: n('ASds') }
+  };
+}
+
+var pill = function (ok) { return ok === null ? '<span class="pill na">n/a</span>' : (ok ? '<span class="pill ok">OK</span>' : '<span class="pill ko">KO</span>'); };
+var fsOf = function (c) { return c.Rd / c.Ed; };
+// Escolha das verificações para o relatório (caixas no quadro)
+var REL = {};
+var relOn = function (k) { return REL[k] !== false; };
+var ck = function (k, lab) { return '<td class="ck"><input type="checkbox" data-rel="' + k + '"' + (relOn(k) ? ' checked' : '') + ' aria-label="Incluir no relatório: ' + lab + '" title="Incluir no relatório"></td>'; };
+var CUR_KEY = null;
+var REL_KEY = 'nrv-muros-l-v1-verif';
+var REL_GRUPOS = { c1: ['c1.vDesNd', 'c1.vDesD', 'c1.vCapNd', 'c1.vCapD'], c2: ['c2.vDesNd', 'c2.vDesD', 'c2.vCapNd', 'c2.vCapD', 'equ'] };
+['kvp', 'kvm'].forEach(function (g) { REL_GRUPOS[g] = ['vSDesC', 'vSDesA', 'vSAnF', 'vSEC7', 'vSDer', 'vSExc'].map(function (k) { return g + '.' + k; }); });
+try { REL = JSON.parse(localStorage.getItem(REL_KEY) || '{}') || {}; } catch (e) { REL = {}; }
+function setRel(obj) { REL = {}; if (obj && typeof obj === 'object') Object.keys(obj).forEach(function (k) { if (obj[k] === false) REL[k] = false; }); try { localStorage.setItem(REL_KEY, JSON.stringify(REL)); } catch (e) {} }
+function syncRelGroups() {
+  var tb = $('tblCheck'); if (!tb) return;
+  var allK = [];
+  tb.querySelectorAll('input.relg').forEach(function (g) {
+    var ks = g.dataset.grp === '*' ? null : REL_GRUPOS[g.dataset.grp] || [];
+    if (ks) { allK = allK.concat(ks); var n = ks.filter(relOn).length; g.checked = n === ks.length; g.indeterminate = n > 0 && n < ks.length; }
+  });
+  var top = tb.querySelector('input.relg[data-grp="*"]');
+  if (top) { var n = allK.filter(relOn).length; top.checked = n === allK.length; top.indeterminate = n > 0 && n < allK.length; }
+}
+function trOpen(k, nome) { return '<tr' + (k && !relOn(k) ? ' class="off"' : '') + '>' + (k ? ck(k, String(nome).replace(/<[^>]*>/g, '')) : '<td class="ck"></td>'); }
+function grpRow(g, txt) { return '<tr class="grp"><td class="ck"><input type="checkbox" class="relg" data-grp="' + g + '" aria-label="Incluir o grupo no relatório" title="Incluir o grupo no relatório"></td><td colspan="5">' + txt + '</td></tr>'; }
+function row(nome, Ed, Rd, ok, fs, extra) {
+  return trOpen(CUR_KEY, nome) + '<td>' + nome + (extra || '') + '</td><td class="n">' + nf(Ed) + '</td><td class="n">' + nf(Rd) + '</td><td class="n">' + nf(fs) + '</td><td>' + pill(ok) + '</td></tr>';
+}
+function kv(pairs) { return '<div class="kv">' + pairs.map(function (p) { return '<div><span>' + p[0] + '</span><span>' + p[1] + '</span></div>'; }).join('') + '</div>'; }
+function tbl(head, rows) {
+  return '<div class="scroll"><table class="checks"><tr>' + head.map(function (h, i) { return '<th' + (i ? ' class="n"' : '') + '>' + h + '</th>'; }).join('') + '</tr>' +
+    rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td' + (i ? ' class="n"' : '') + '>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
+}
+
+function render() {
+  var f = readForm();
+  try { localStorage.setItem(KEY, JSON.stringify(f)); } catch (e) {}
+  var I = toInput(f), R;
+  try { R = MurosCalc.calcular(I, MUN); } catch (e) { $('verdict').className = 'verdict ko'; $('verdict').textContent = 'Não foi possível calcular: verifique os dados (' + e.message + ').'; return; }
+  var tipoF = f.tipoF;
+  var all = [];
+  var warns = [];
+  // ---- Tabela resumo ----
+  var h = '<tr><th class="ck"><input type="checkbox" class="relg" data-grp="*" aria-label="Incluir todas no relatório" title="Incluir todas no relatório"></th><th>Verificação</th><th class="n">E<sub>d</sub></th><th class="n">R<sub>d</sub></th><th class="n">FS</th><th></th></tr>';
+  h += grpRow('c1', 'Estático · AC1 Combinação 1 (A1+M1+R1)');
+  var est = function (r) {
+    var s = '', g = r.cb.nome.toLowerCase();
+    var items = [['Deslizamento não drenado', r.desNd, 'vDesNd'], ['Deslizamento drenado', r.desD, 'vDesD'], ['Capacidade de carga não drenada', r.capNd, 'vCapNd'], ['Capacidade de carga drenada', r.capD, 'vCapD']];
+    items.forEach(function (it) { var ok = it[1].Ed < it[1].Rd; all.push(ok); CUR_KEY = g + '.' + it[2]; s += row(it[0], it[1].Ed, it[1].Rd, ok, fsOf(it[1])); });
+    return s;
+  };
+  h += est(R.est[0]);
+  h += grpRow('c2', 'Estático · AC1 Combinação 2 (A2+M2+R1)');
+  h += est(R.est[1]);
+  var equOK = R.equ.Ed < R.equ.Rd; all.push(equOK);
+  CUR_KEY = 'equ';
+  h += row('Derrubamento EQU (momentos em O)', R.equ.Ed, R.equ.Rd, equOK, fsOf(R.equ));
+  R.est.forEach(function (r) { if (!r.excOK) warns.push('Combinação ' + r.cb.nome + ': excentricidade e<sub>d</sub> = ' + nf(r.ed) + ' m > B/6 = ' + nf(R.geo.Base / 6) + ' m.'); });
+
+  var semSismo = R.sis.kh === 0;
+  var govF = null, govE = null, govMin = Infinity, govNome = '';
+  R.sisCasos.forEach(function (c) {
+    var sg = c.kv >= 0 ? '+' : '−';
+    var gk = c.kv >= 0 ? 'kvp' : 'kvm';
+    h += semSismo ? '<tr class="grp"><td class="ck"></td><td colspan="5">Sísmico · k<sub>v</sub> = ' + sg + nf(Math.abs(c.kv), 3) + '</td></tr>' : grpRow(gk, 'Sísmico · k<sub>v</sub> = ' + sg + nf(Math.abs(c.kv), 3));
+    if (semSismo) { h += '<tr><td class="ck"></td><td colspan="5" class="note">Sem ação sísmica aplicável neste local.</td></tr>'; return; }
+    var a = c.desCoes, b = c.desAtr, okA = a.Ed <= a.Rd, okB = b.Ed <= b.Rd;
+    CUR_KEY = gk + '.vSDesC'; h += row('Deslizamento, solo coesivo (c<sub>u</sub>)', a.Ed, a.Rd, okA, fsOf(a));
+    CUR_KEY = gk + '.vSDesA'; h += row('Deslizamento, resistência atrítica', b.Ed, b.Rd, okB, fsOf(b));
+    all.push(okA, okB);
+    var F = c.anexoF[tipoF], okF = F.ok;
+    var e7 = c.capEC7, okE = e7.Ed <= e7.Rd, fsE = fsOf(e7);
+    all.push(okF, okE);
+    var gF = F.lambda < fsE;
+    if (F.lambda < govMin) { govMin = F.lambda; govNome = 'Anexo F'; }
+    if (fsE < govMin) { govMin = fsE; govNome = 'EC7 Anexo D'; }
+    h += trOpen(gk + '.vSAnF', 'Capacidade de carga, EC8-5 Anexo F') + '<td>Capacidade de carga, EC8-5 Anexo F (' + tipoF + ')' + (gF ? '<span class="pill gov">governa</span>' : '') + '</td><td class="n" colspan="2">critério = ' + nf(F.K, 3) + ' ≤ 0</td><td class="n">' + nf(F.lambda) + '</td><td>' + pill(okF) + '</td></tr>';
+    CUR_KEY = gk + '.vSEC7'; h += row('Capacidade de carga, EC7 Anexo D', e7.Ed, e7.Rd, okE, fsE, gF ? '' : '<span class="pill gov">governa</span>');
+    var okM = c.Msd <= c.Mrd; all.push(okM);
+    CUR_KEY = gk + '.vSDer'; h += row('Derrubamento (momentos em O)', c.Msd, c.Mrd, okM, c.Mrd / c.Msd);
+    all.push(c.edOK);
+    h += trOpen(gk + '.vSExc', 'Excentricidade') + '<td>Excentricidade e<sub>d</sub> ≤ B/3</td><td class="n">' + nf(c.ed) + '</td><td class="n">' + nf(R.geo.Base / 3) + '</td><td class="n"></td><td>' + pill(c.edOK) + '</td></tr>';
+    if (!c.moValido) warns.push('k<sub>v</sub> ' + sg + ': φ\'−β−θ &lt; 0, K<sub>AE</sub> calculado pela expressão (E.3) da EN 1998-5.');
+  });
+  CUR_KEY = null;
+  $('tblCheck').innerHTML = h; syncRelGroups();
+  var nKO = all.filter(function (x) { return x === false; }).length;
+  $('verdict').className = 'verdict ' + (nKO ? 'ko' : 'ok');
+  $('verdict').innerHTML = nKO ? nKO + (nKO === 1 ? ' verificação não cumpre' : ' verificações não cumprem') + '. Ver detalhe abaixo.' : 'Todas as verificações de estabilidade cumprem.';
+  if (R.geo.cunha === 'CUNHA MORTA') warns.push('C &lt; H1·tan(45°−φ\'/2) = ' + nf(R.geo.Cmin) + ' m: cunha morta. O cálculo assume cunha de solo sobre o calcanhar.');
+  R.avisos.forEach(function (a) { warns.push(a); });
+  if (R.sis.tipos[0].zona === 0 && R.sis.tipos[1].zona !== 0) warns.push('Ação sísmica tipo 1 não definida para este local: só a ação tipo 2 é considerada.');
+  if (R.sis.tipos[1].zona === 0 && R.sis.tipos[0].zona !== 0) warns.push('Ação sísmica tipo 2 não definida para este local: só a ação tipo 1 é considerada.');
+  $('warns').innerHTML = warns.map(function (w) { return '<div class="flag">' + w + '</div>'; }).join('');
+  $('hintGeo').innerHTML = 'Base total B = ' + nf(R.geo.Bs) + ' m · H = ' + nf(R.geo.H) + ' m · E = B − D = ' + nf(R.geo.E) + ' m · C<sub>mín</sub> = ' + nf(R.geo.Cmin) + ' m (' + R.geo.cunha.toLowerCase() + ')';
+
+  drawWall(I, R); LAST = { I: I, R: R, f: f };
+  try { renderCharts(I, R, f); } catch (e) { console.error(e); }
+  renderEst(I, R); renderSis(I, R, tipoF, govNome, govMin); renderArm(I, R); renderNotas();
+}
+
+function renderEst(I, R) {
+  var g = R.geo, W = R.W, s = '';
+  s += '<h3>Pesos próprios e braços</h3>';
+  var nomes = { W1: 'W1 sapata', W2: 'W2 paramento (retângulo)', W3: 'W3 paramento (triângulo)', W4: 'W4 dente', Ws1: 'Wsolo1 terras sobre calcanhar', Ws2: 'Wsolo2 talude (β)', Ws3: 'Wsolo3 terras sobre tardoz inclinado' };
+  s += tbl(['Ação', 'Valor (kN/m)', 'Braço ao centro da base (m)', 'Braço a O (m)'], Object.keys(W).map(function (k) { return [nomes[k], nf(W[k]), nf(R.nW[k], 3), nf(R.xO[k], 3)]; }));
+  s += kv([['B (base)', nf(g.Base, 3) + ' m'], ['H (cálculo)', nf(g.H, 3) + ' m'], ['E = B − D', nf(g.E, 3) + ' m']]);
+  R.est.forEach(function (r) {
+    var cb = r.cb;
+    s += '<h3>AC1 Combinação ' + cb.nome.slice(1) + ' (' + cb.sub + ')</h3>';
+    s += kv([['γφ\'', nf(cb.gphi)], ['γcu', nf(cb.gcu)], ['γG desf.', nf(cb.gG)], ['γQ', nf(cb.gQ)], ['φ\'d aterro', nf(r.phiAd) + '°'], ['Ka (Rankine)', nf(r.Ka, 4)], ['Kp', nf(r.Kp, 3)], ['Ia,d', nf(r.Ia) + ' kN/m'], ['Iaq,d', nf(r.Iaq) + ' kN/m'], ['Ip,d (½)', nf(r.Ip) + ' kN/m'],
+      ['Hd', nf(r.Hd) + ' kN/m'], ['Vd', nf(r.Vd) + ' kN/m'], ['Md (centro)', nf(r.Md) + ' kN·m/m'], ['ed', nf(r.ed, 3) + ' m'], ['B\'', nf(r.Bl, 3) + ' m'], ['σ máx / mín', nf(r.sigMax, 1) + ' / ' + nf(r.sigMin, 1) + ' kPa']]);
+    s += '<div class="formula">Não drenado: R<sub>H,d</sub> = c<sub>u,d</sub>·B\' · Drenado: R<sub>H,d</sub> = V<sub>d</sub>·tan δ<sub>d</sub>, δ<sub>d</sub> = ' + nf(r.deltad) + '°</div>';
+    var u = r.capNd, d = r.capD;
+    s += kv([['c<sub>u,d</sub>', nf(r.cud) + ' kPa'], ['i<sub>c</sub> (não dren.)', nf(u.ic, 4)], ['b<sub>c</sub>', nf(u.bc, 3)], ['q = γ·H2', nf(u.q) + ' kPa'], ['q<sub>r</sub> não drenado', nf(u.qr, 1) + ' kPa']]);
+    s += kv([['N<sub>q</sub>', nf(d.Nq, 3)], ['N<sub>γ</sub>', nf(d.Ng, 3)], ['N<sub>c</sub>', nf(d.Nc, 3)], ['i<sub>q</sub>', nf(d.iq, 4)], ['i<sub>γ</sub>', nf(d.ig, 4)], ['i<sub>c</sub>', nf(d.ic, 4)], ['γ\'', nf(d.gEf, 1)], ['c\'<sub>d</sub>', nf(d.c) + ' kPa'], ['q\'<sub>r,d</sub>', nf(d.qr, 1) + ' kPa']]);
+  });
+  s += '<h3>Derrubamento (EQU)</h3>';
+  s += '<p class="note">Momentos em relação ao ponto O (aresta da biqueira). Pesos favoráveis ×0,9; impulso ativo ×1,1 e sobrecarga ×1,5 com os impulsos da combinação 2 (M2).</p>';
+  s += kv([['M<sub>stb,d</sub>', nf(R.equ.Rd) + ' kN·m/m'], ['M<sub>dst,d</sub>', nf(R.equ.Ed) + ' kN·m/m'], ['FS', nf(R.equ.Rd / R.equ.Ed)]]);
+  $('tab-est').innerHTML = s;
+}
+
+function renderSis(I, R, tipoF, govNome, govMin) {
+  var S = R.sis, s = '<h3>Ação sísmica</h3>';
+  var t1 = S.tipos[0], t2 = S.tipos[1];
+  var col = function (t, k, d) { return t.aplicavel ? nf(t[k], d) : '—'; };
+  s += tbl(['Parâmetro', 'Tipo 1', 'Tipo 2'], [
+    ['Zona sísmica', t1.zona ? '1.' + t1.zona : '— (n/a)', t2.zona ? '2.' + t2.zona : '— (n/a)'],
+    ['a<sub>gR</sub> (m/s²)', col(t1, 'agR'), col(t2, 'agR')], ['γ<sub>I</sub>', col(t1, 'gI'), col(t2, 'gI')], ['a<sub>g</sub> (m/s²)', col(t1, 'ag', 3), col(t2, 'ag', 3)],
+    ['S<sub>máx</sub>', col(t1, 'Smax'), col(t2, 'Smax')], ['S', col(t1, 'S', 3), col(t2, 'S', 3)], ['α = a<sub>g</sub>/g', col(t1, 'alfa', 4), col(t2, 'alfa', 4)],
+    ['300·α·S (mm)', col(t1, 'dr300', 1), col(t2, 'dr300', 1)], ['200·α·S (mm)', col(t1, 'dr200', 1), col(t2, 'dr200', 1)],
+    ['r', col(t1, 'r', 1), col(t2, 'r', 1)], ['k<sub>h</sub> = α·S/r', col(t1, 'kh', 4), col(t2, 'kh', 4)], ['k<sub>v</sub> = ±0,5·k<sub>h</sub>', col(t1, 'kv', 3), col(t2, 'kv', 3)]]);
+  s += kv([['k<sub>h</sub> de cálculo', nf(S.kh, 4)], ['k<sub>v</sub> de cálculo', '±' + nf(S.kv, 3)], ['Ação que governa', 'Tipo ' + S.gov.tipo]]);
+  if (S.kh === 0) { $('tab-sis').innerHTML = s + '<p class="note">Sem ação sísmica aplicável neste local.</p>'; return; }
+  var im = R.sisImp;
+  s += '<h3>Impulsos (Mononobe-Okabe, γφ\' = 1,1, γcu = 1,15)</h3>';
+  s += kv([['φ\'d aterro', nf(im.phiAd) + '°'], ['K<sub>a</sub> estático', nf(im.ka, 4)], ['I<sub>a,d</sub> estático', nf(im.Ia) + ' kN/m']]);
+  s += tbl(['', 'k<sub>v</sub> +', 'k<sub>v</sub> −'], [
+    ['θ (°)', nf(R.sisCasos[0].theta, 3), nf(R.sisCasos[1].theta, 3)], ['K<sub>AE</sub>', nf(R.sisCasos[0].Kae, 4), nf(R.sisCasos[1].Kae, 4)],
+    ['I<sub>AE,d</sub> (kN/m)', nf(R.sisCasos[0].Iae), nf(R.sisCasos[1].Iae)], ['ΔI<sub>AE,d</sub> a H/2 (kN/m)', nf(R.sisCasos[0].dIae), nf(R.sisCasos[1].dIae)], ['ψ2·q (kN/m)', nf(R.sisCasos[0].Iq), nf(R.sisCasos[1].Iq)]]);
+  s += kv([['Muro: área', nf(R.cg.muro.A, 3) + ' m²'], ['Muro: x<sub>G</sub> / y<sub>G</sub>', nf(R.cg.muro.x, 3) + ' / ' + nf(R.cg.muro.y, 3) + ' m'], ['Terras: área', nf(R.cg.solo.A, 3) + ' m²'], ['Terras: x<sub>G</sub> / y<sub>G</sub>', nf(R.cg.solo.x, 3) + ' / ' + nf(R.cg.solo.y, 3) + ' m']]);
+  R.sisCasos.forEach(function (c) {
+    var sg = c.kv >= 0 ? '+' : '−';
+    s += '<h3>Esforços na base, k<sub>v</sub> = ' + sg + nf(Math.abs(c.kv), 3) + '</h3>';
+    s += tbl(['Ação', 'Horizontal (kN/m)', 'Braço y (m)', 'Vertical (kN/m)', 'Braço x ao centro (m)'], c.F.map(function (f) { return [f.n, nf(f.h), nf(f.y, 3), nf(f.v), nf(f.x, 3)]; }));
+    s += kv([['V<sub>Ed</sub>', nf(c.Ved) + ' kN/m'], ['N<sub>Ed</sub>', nf(c.Ned) + ' kN/m'], ['M<sub>Ed</sub>', nf(c.Med) + ' kN·m/m'], ['e<sub>d</sub>', nf(c.ed, 3) + ' m'], ['B\'', nf(c.Bl, 3) + ' m'], ['σ máx / mín', nf(c.sigMax, 1) + ' / ' + nf(c.sigMin, 1) + ' kPa']]);
+    var e7 = c.capEC7;
+    s += '<div class="formula">EC7 Anexo D (drenado): N<sub>q</sub> ' + nf(e7.Nq, 3) + ' · N<sub>γ</sub> ' + nf(e7.Ng, 3) + ' · i<sub>q</sub> ' + nf(e7.iq, 4) + ' · i<sub>γ</sub> ' + nf(e7.ig, 4) + ' · q\' ' + nf(e7.q, 1) + ' kPa · q\'<sub>r,d</sub> ' + nf(e7.qr, 1) + ' kPa</div>';
+    var rows = ['coerente', 'incoerente'].map(function (tp) { var F = c.anexoF[tp]; return [tp + (tp === tipoF ? ' (selecionado)' : ''), nf(F.Nmax, 1), nf(F.F, 4), nf(F.N, 4), nf(F.V, 4), nf(F.M, 4), nf(F.K, 4), nf(F.lambda, 3), F.ok ? 'OK' : 'KO']; });
+    s += tbl(['Anexo F', 'N<sub>máx</sub>', 'F̄', 'N̄', 'V̄', 'M̄', 'critério', 'λ', ''], rows);
+  });
+  s += '<h3>Deslizamento sísmico: efeito do passivo e do dente</h3>';
+  s += '<p class="note">E<sub>p;d</sub> = fração × ½·K<sub>pe</sub>·γ·(1 ± k<sub>v</sub>)·h², com K<sub>pe</sub> de Mononobe-Okabe passivo (EN 1998-5, E.4) e φ\'<sub>d</sub> = ' + nf(R.sisCasos[0].ep ? Math.atan(Math.tan(I.phiF * Math.PI / 180) / 1.1) * 180 / Math.PI : 0) + '°. Altura h = ' + nf(R.sisCasos[0].ep.h0) + ' m sem dente e ' + nf(R.sisCasos[0].ep.h0 + I.C3) + ' m com dente (rotura pelo plano por baixo do dente). Fração ' + nf(R.sisCasos[0].ep.frac * 100, 0) + ' %.</p>';
+  var fsr = function (v, ed) { var fs = v / ed; return '<span class="pill ' + (fs >= 1 ? 'ok' : 'ko') + '" style="min-width:52px">' + nf(fs) + '</span>'; };
+  var orow = [];
+  R.sisCasos.forEach(function (c) {
+    var sg = c.kv >= 0 ? '+' : '−', o = c.opcoes;
+    orow.push(['E<sub>p;d</sub> somado, kN/m (k<sub>v</sub> ' + sg + ', K<sub>pe</sub> = ' + nf(c.Kpe, 3) + ')', '0,00', nf(c.ep.Ep), nf(c.ep.EpDente), nf(c.ep.EpAmbos)]);
+    orow.push(['FS deslizamento coesivo (k<sub>v</sub> ' + sg + ')', fsr(o.folha.coes, c.Ved), fsr(o.ep.coes, c.Ved), fsr(o.dente.coes, c.Ved), fsr(o.ambos.coes, c.Ved)]);
+    orow.push(['FS deslizamento atrítico (k<sub>v</sub> ' + sg + ')', fsr(o.folha.atr, c.Ved), fsr(o.ep.atr, c.Ved), fsr(o.dente.atr, c.Ved), fsr(o.ambos.atr, c.Ved)]);
+  });
+  s += tbl(['', 'Sem opções', '+ E<sub>p;d</sub>', '+ dente', '+ ambos'], orow);
+  s += '<p class="note">Opções ativas nas verificações: ' + ((I.sEp || I.sDente) ? [I.sEp ? 'passivo E<sub>p;d</sub>' : '', I.sDente ? 'dente' : ''].filter(Boolean).join(' e ') : 'nenhuma') + '.' + (I.C3 <= 0 ? ' O dente tem C3 = 0, por isso não altera o resultado.' : '') + '</p>';
+  s += '<div class="flag"><b>Capacidade de carga sísmica:</b> governa <b>' + govNome + '</b> (fator mínimo ' + nf(govMin) + '). Para comparar com o EC7, o Anexo F é expresso como λ, o fator que multiplica N<sub>Ed</sub>, V<sub>Ed</sub> e M<sub>Ed</sub> até o critério chegar a 0 (λ ≥ 1 cumpre).</div>';
+  $('tab-sis').innerHTML = s;
+}
+
+function renderArm(I, R) {
+  var A = R.arm, s = '';
+  s += kv([['f<sub>ck</sub>', nf(A.bt.fck, 0) + ' MPa'], ['f<sub>ctm</sub>', nf(A.bt.fctm, 1) + ' MPa'], ['E<sub>cm</sub>', nf(A.bt.Ec, 0) + ' GPa'], ['Aço', 'A500'], ['k paramento', nf(A.kPar, 3)], ['k sapata', nf(A.kSap, 3)]]);
+  s += '<h3>Paramento</h3><p class="note">x medido a partir do topo. Envolvente de 1,35·G + 1,5·Q e das duas combinações sísmicas (k<sub>v</sub> ±).</p>';
+  s += tbl(['x (m)', 'M<sub>Ed</sub> (kN·m)', 'V<sub>Ed</sub> (kN)', 'V<sub>Rd,c</sub>', 'V<sub>Rd,c,min</sub>', 'd (m)', 'μ', 'ω', 'A<sub>s</sub> (cm²/m)', 'A<sub>s,min</sub>'],
+    A.par.map(function (p) { return [nf(p.x, 3), nf(p.M), nf(p.V), nf(p.VRdc, 1), nf(p.VRdcmin, 1), nf(p.d, 3), nf(p.mu, 4), nf(p.w, 4), nf(p.As), nf(p.Asmin)]; }));
+  var sp = A.sap;
+  s += '<h3>Sapata</h3><p class="note">Tensões STR (1,35·G + 1,5·Q): V = ' + nf(sp.Vstr, 1) + ' kN/m, M = ' + nf(sp.Mstr, 1) + ' kN·m/m, e = ' + nf(sp.e, 3) + ' m; σ biqueira ' + nf(sp.sT, 1) + ' kPa, σ calcanhar ' + nf(sp.sH, 1) + ' kPa.</p>';
+  s += tbl(['Armadura', 'M<sub>Ed</sub> (kN·m)', 'V<sub>Ed</sub> (kN)', 'V<sub>Rd,c</sub>', 'V<sub>Rd,c,min</sub>', 'd (m)', 'μ', 'ω', 'A<sub>s</sub> (cm²/m)', 'A<sub>s,min</sub>'],
+    [['Inferior (biqueira)', sp.inf], ['Superior (calcanhar)', sp.sup]].map(function (r) { var p = r[1]; return [r[0], nf(p.M), nf(p.V), nf(p.VRdc, 1), nf(p.VRdcmin, 1), nf(p.d, 3), nf(p.mu, 4), nf(p.w, 4), nf(p.As), nf(p.Asmin)]; }));
+  s += '<h3>Armaduras adotadas</h3>';
+  var lbl = function (b) { return 'Ø' + b.d + ' // ' + nf(b.s, b.s % 1 ? 1 : 0); };
+  var rows = [['AS1 paramento (principal)', A.AS1, I.AS1], ['AS2 paramento = AS1/4', A.AS2, I.AS2], ['AS3 distribuição = AS1/4', A.AS3, I.AS3], ['AS4 sapata', A.AS4, I.AS4]].map(function (r) {
+    return [r[0], nf(r[1].req), lbl(r[2]), nf(r[1].prov), r[1].prov >= r[1].req ? '<span class="pill ok">OK</span>' : '<span class="pill ko">KO</span>'];
+  });
+  rows.push(['Esforço transverso, paramento', A.ASTpar === null ? 'Não' : nf(A.ASTpar), '', '', '']);
+  rows.push(['Esforço transverso, sapata', A.ASTsap === null ? 'Não' : nf(A.ASTsap), '', '', '']);
+  s += tbl(['', 'Necessária (cm²/m)', 'Adotada', 'A<sub>s,prov</sub> (cm²/m)', ''], rows);
+  s += kv([['Dispensa: ' + lbl(I.ASd), nf(A.disp.As) + ' cm²/m'], ['M<sub>Rd</sub> reduzida', nf(A.disp.MRd) + ' kN·m'], ['AS1 completa até H =', nf(A.disp.H, 1) + ' m da base'], ['l<sub>b</sub> (f<sub>bd</sub> ' + nf(A.fbd, 2) + ' MPa)', nf(A.lb, 1) + ' m'], ['S<sub>mín</sub>', nf(A.Smin, 1) + ' cm'], ['S<sub>máx</sub>', nf(A.Smax, 1) + ' cm']]);
+  var F = A.fend;
+  s += '<h3>Fendilhação (AS1, base do paramento)</h3>';
+  s += kv([['K<sub>0</sub> = 1 − sin φ\'', nf(F.K0, 4)], ['M<sub>cqp</sub>', nf(F.Mcqp) + ' kN·m'], ['M<sub>cr</sub>', nf(F.Mcr) + ' kN·m' + (F.fissura ? ' (fendilha)' : '')], ['σ<sub>c</sub>', nf(F.sc) + ' MPa ' + (F.scOK ? '≤' : '>') + ' 0,45 f<sub>ck</sub>'], ['Fluência', F.flu + ', n = ' + F.nEf],
+    ['x fendilhado', nf(F.x2, 4) + ' m'], ['σ<sub>s</sub>', nf(F.ss, 1) + ' MPa'], ['h<sub>c,eff</sub>', nf(F.hcef, 4) + ' m'], ['ρ<sub>p,eff</sub>', nf(F.rhoEf, 4)], ['s<sub>r,max</sub>', nf(F.srmax, 1) + ' mm'], ['ε<sub>sm</sub> − ε<sub>cm</sub>', nf(F.eps * 1000, 4) + ' ‰'],
+    ['w<sub>k</sub>', nf(F.wk, 3) + ' mm ' + (F.wkOK ? '≤ ' : '> ') + nf(I.wmax, 2)], ['A<sub>s,min</sub> fendilhação', nf(F.AsminF) + ' cm² ' + (F.AsminFOK ? 'OK' : 'KO')]]);
+  $('tab-arm').innerHTML = s;
+}
+
+function renderNotas() {
+  var t = function (head, rows) { return '<div class="scroll"><table class="checks press"><tr><th>' + head[0] + '</th><th>' + head[1] + '</th></tr>' + rows.map(function (n) { return '<tr><td>' + n[0] + '</td><td>' + n[1].replace(/</g, '&lt;') + '</td></tr>'; }).join('') + '</table></div>'; };
+  $('tab-notas').innerHTML = NRVReport.PRESSUPOSTOS.map(function (g) { return '<h3>' + g[0] + '</h3>' + t(['Aspeto', 'Pressuposto'], g[1]); }).join('') +
+    '<h3>Normas e Eurocódigos</h3>' + t(['Norma', 'Título'], NRVReport.NORMAS);
+}
+
+// ---------- Desenho ----------
+function drawWall(I, R) { $('dwg').innerHTML = wallSVG(I, R); }
+function wallSVG(I, R) {
+  var g = R.geo, rad = Math.PI / 180;
+  var Bs = g.Bs, H1 = I.H1, H2 = I.H2, C3 = Math.max(0, I.C3 || 0), tb = Math.tan(I.beta * rad);
+  var top = H1 + H2 + (I.C + g.E) * tb;
+  var hasDente = C3 > 0 && I.C2 > 0;
+  var extL = Math.max(0.45, Bs * 0.18), extR = Math.max(1.1, Bs * 0.42);
+  var x0 = -extL, x1 = Bs + extR, y0 = -(hasDente ? C3 : 0) - 0.35, y1 = top + 0.15;
+  var Wv = 520, Hv = 430, mL = 78, mR = 12, mT = 58, mB = 62;
+  var sc = Math.min((Wv - mL - mR) / (x1 - x0), (Hv - mT - mB) / (y1 - y0));
+  var ox = mL + ((Wv - mL - mR) - sc * (x1 - x0)) / 2 - sc * x0, oy = Hv - mB - ((Hv - mT - mB) - sc * (y1 - y0)) / 2 + sc * y0;
+  var Xn = function (x) { return ox + x * sc; }, Yn = function (y) { return oy - y * sc; };
+  var X = function (x) { return Xn(x).toFixed(1); }, Y = function (y) { return Yn(y).toFixed(1); };
+  var f1 = function (v) { return v.toFixed(1); };
+  var P = function (pts) { return pts.map(function (p) { return X(p[0]) + ',' + Y(p[1]); }).join(' '); };
+  var halo = ' paint-order="stroke" stroke="var(--panel)" stroke-width="3.5" stroke-linejoin="round"';
+  var T = function (x, y, t, o) { o = o || {}; return '<text x="' + f1(x) + '" y="' + f1(y) + '" font-size="' + (o.fs || 11) + '" fill="' + (o.c || 'var(--fg)') + '"' + (o.a ? ' text-anchor="' + o.a + '"' : '') + (o.w ? ' font-weight="' + o.w + '"' : '') + (o.rot ? ' transform="rotate(-90 ' + f1(x) + ' ' + f1(y) + ')"' : '') + halo + '>' + t + '</text>'; };
+  var L = function (xa, ya, xb, yb, o) { o = o || {}; return '<line x1="' + f1(xa) + '" y1="' + f1(ya) + '" x2="' + f1(xb) + '" y2="' + f1(yb) + '" stroke="' + (o.c || 'var(--muted)') + '" stroke-width="' + (o.w || 0.8) + '"' + (o.extra || '') + '/>'; };
+  var s = '<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--soil)" stroke-width="1.1"/></pattern>' +
+    '<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--nrv)"/></marker>' +
+    '<marker id="arq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--muted)"/></marker></defs>';
+  // solo de fundação
+  s += '<rect x="' + X(x0) + '" y="' + Y(0) + '" width="' + f1((x1 - x0) * sc) + '" height="' + f1((0 - y0) * sc) + '" fill="url(#hatch)" opacity=".5"/>';
+  s += L(Xn(x0), Yn(0), Xn(x1), Yn(0), { c: 'var(--soil)', w: 1 });
+  if (I.hf > 0) {
+    s += '<rect x="' + X(x0) + '" y="' + Y(H2 + I.hf) + '" width="' + f1((I.A - x0) * sc) + '" height="' + f1((H2 + I.hf) * sc) + '" fill="var(--soil-2)" opacity=".75"/>';
+    s += L(Xn(x0), Yn(H2 + I.hf), Xn(I.A), Yn(H2 + I.hf), { c: 'var(--fg)', w: 1.2 });
+  }
+  // aterro
+  s += '<polygon points="' + P([[I.A + I.D, H1 + H2], [Bs, top], [x1, top + (x1 - Bs) * tb], [x1, 0], [Bs, 0], [Bs, H2], [I.A + I.B, H2]]) + '" fill="var(--soil-2)"/>';
+  s += '<polygon points="' + P(R.cg.polySolo) + '" fill="var(--soil)" opacity=".42" stroke="var(--soil)" stroke-dasharray="3 3"/>';
+  s += '<polyline points="' + P([[I.A + I.D, H1 + H2], [x1, top + (x1 - Bs) * tb]]) + '" fill="none" stroke="var(--fg)" stroke-width="1.3"/>';
+  // muro
+  s += '<polygon points="' + P(R.cg.polyMuro) + '" fill="var(--conc)" stroke="var(--fg)" stroke-width="1.5" stroke-linejoin="round"/>';
+  if (I.nf) s += L(Xn(x0), Yn(0), Xn(x1), Yn(0), { c: 'var(--water)', w: 2, extra: ' stroke-dasharray="7 4"' }) + T(Xn(x1) - 2, Yn(0) - 5, 'NF', { c: 'var(--water)', a: 'end' });
+  // sobrecarga
+  var ySurf = function (x) { return x <= I.A + I.D ? H1 + H2 : H1 + H2 + (x - I.A - I.D) * tb; };
+  var qTop = Yn(top) - 30;
+  if (I.q > 0) {
+    var xs0 = I.A + I.D + Math.max(0.25, (x1 - I.A - I.D) * 0.08), n = 6;
+    for (var i = 0; i <= n; i++) { var xa = xs0 + (x1 - 0.08 - xs0) * i / n; s += L(Xn(xa), qTop, Xn(xa), Yn(ySurf(xa)) - 2, { c: 'var(--muted)', w: 1, extra: ' marker-end="url(#arq)"' }); }
+    s += L(Xn(xs0), qTop, Xn(x1 - 0.08), qTop, { c: 'var(--muted)', w: 1 });
+    s += T(Xn(xs0), qTop - 6, 'q = ' + nf(I.q, 0) + ' kN/m²', { a: 'start', c: 'var(--muted)' });
+  }
+  // impulsos (C1)
+  var e1 = R.est[0], xr = Bs + 0.06, Lmax = Math.max(e1.IaH, e1.IaqH, 1), Lsc = (extR - 0.12) / Lmax;
+  var arrow = function (F, y, lab) {
+    if (F <= 0) return '';
+    var xa = Xn(xr + F * Lsc), xb = Xn(xr);
+    return '<line x1="' + f1(xa) + '" y1="' + Y(y) + '" x2="' + f1(xb) + '" y2="' + Y(y) + '" stroke="var(--nrv)" stroke-width="2.2" marker-end="url(#ar)"/>' +
+      T(Math.max(xa, xb + 40), Yn(y) - 6, lab + ' = ' + nf(F, 1) + ' kN/m', { a: 'end', c: 'var(--nrv-ink)', fs: 10.5, w: 600 });
+  };
+  s += arrow(e1.IaH, g.H / 3, 'Ia');
+  s += arrow(e1.IaqH, g.H / 2 + 0.12 * g.H, 'Iaq');
+  // cotas (estilo técnico: linhas de chamada, traços a 45°, texto centrado)
+  var tick = function (x, y) { return L(x - 3.5, y + 3.5, x + 3.5, y - 3.5, { c: 'var(--fg)', w: 1.1 }); };
+  var shortN = 0;
+  var dimH = function (xa, xb, yLine, yRef, t, solo) {
+    if (xb - xa < 1e-6) return '';
+    var pa = Xn(xa), pb = Xn(xb), o = '';
+    o += L(pa, yRef + 3, pa, yLine + 5) + L(pb, yRef + 3, pb, yLine + 5);
+    o += L(pa - 5, yLine, pb + 5, yLine, { c: 'var(--fg)', w: 0.9 }) + tick(pa, yLine) + tick(pb, yLine);
+    var tw = t.length * 5.6, mid = (pa + pb) / 2;
+    if (pb - pa > tw + 6) o += T(mid, yLine - 4, t, { a: 'middle' });
+    else if (solo) o += T(pa - 8, yLine + 4, t, { a: 'end' });
+    else o += (shortN++ % 2 === 0) ? T(mid, yLine + 14, t, { a: 'middle', fs: 10.5 }) : T(mid, yLine - 5, t, { a: 'middle', fs: 10.5 });
+    return o;
+  };
+  var dimV = function (ya, yb, xLine, xRef, t) {
+    if (yb - ya < 1e-6) return '';
+    var pa = Yn(ya), pb = Yn(yb), o = '';
+    o += L(xRef - 3, pa, xLine - 5, pa) + L(xRef - 3, pb, xLine - 5, pb);
+    o += L(xLine, pa + 5, xLine, pb - 5, { c: 'var(--fg)', w: 0.9 }) + tick(xLine, pa) + tick(xLine, pb);
+    var tw = t.length * 5.6, mid = (pa + pb) / 2;
+    if (pa - pb > tw + 6) o += T(xLine - 4, mid, t, { a: 'middle', rot: true });
+    else o += T(xLine + 5, mid + 4, t, { a: 'start', fs: 10.5 });
+    return o;
+  };
+  var yBot = Yn(hasDente ? -C3 : 0);
+  var ch1 = yBot + 22, ch2 = ch1 + 30;
+  s += dimH(0, I.A, ch1, Yn(0), 'A = ' + nf(I.A)) + dimH(I.A, I.A + I.B, ch1, Yn(0), 'B = ' + nf(I.B)) + dimH(I.A + I.B, Bs, ch1, Yn(0), 'C = ' + nf(I.C));
+  s += dimH(0, Bs, ch2, Yn(0), 'Base = ' + nf(Bs) + ' m');
+  var yD = Yn(H1 + H2) - 14;
+  s += dimH(I.A, I.A + I.D, yD, Yn(H1 + H2), 'D = ' + nf(I.D), true);
+  var xF = Xn(x0), cv1 = xF - 16, cv2 = cv1 - 24;
+  s += dimV(0, H2, cv1, Xn(0), 'H2 = ' + nf(H2)) + dimV(H2, H1 + H2, cv1, Xn(I.A), 'H1 = ' + nf(H1));
+  s += dimV(0, H1 + H2, cv2, Xn(0), 'H = ' + nf(H1 + H2) + ' m');
+  if (hasDente) {
+    var xt = Xn(I.C1 + I.C2) + 14;
+    s += dimV(-C3, 0, xt + 10, Xn(I.C1 + I.C2), 'C3 = ' + nf(C3));
+  }
+  // centros de gravidade
+  [['G muro', R.cg.muro], ['G terras', R.cg.solo]].forEach(function (c) {
+    s += '<circle cx="' + X(c[1].x) + '" cy="' + Y(c[1].y) + '" r="3.5" fill="var(--panel)" stroke="var(--fg)" stroke-width="1.2"/>' + T(Xn(c[1].x) + 7, Yn(c[1].y) + 4, c[0], { fs: 10.5 });
+  });
+  s += '<circle cx="' + X(0) + '" cy="' + Y(0) + '" r="2.5" fill="var(--fg)"/>' + T(Xn(0) - 5, Yn(0) + 14, 'O', { a: 'end', w: 600 });
+  if (I.beta > 0) s += T(Xn(x1) - 4, Yn(top + (x1 - Bs) * tb) + 18, 'β = ' + nf(I.beta, 0) + '°', { a: 'end' });
+  return s;
+}
+
+// ---------- Gráficos ----------
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function niceMax(v) { if (!(v > 0)) return 1; var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+function renderCharts(I, R, f) {
+  // 1. FS (valor mínimo, combinação que governa, zona FS < 1)
+  var e = R.est, sc = R.sisCasos, sem = R.sis.kh === 0;
+  var gmin = function (arr, labs) { var k = 0; arr.forEach(function (v, i) { if (v < arr[k]) k = i; }); return [arr[k], labs[k]]; };
+  var labE = ['C1', 'C2'], labS = ['kv +', 'kv −'];
+  var fe = function (fn) { return gmin(e.map(fn), labE); }, fs_ = function (fn) { return gmin(sc.map(fn), labS); };
+  var items = [
+    ['Deslizamento não drenado', fe(function (r) { return r.desNd.Rd / r.desNd.Ed; }), 'Estático'],
+    ['Deslizamento drenado', fe(function (r) { return r.desD.Rd / r.desD.Ed; }), 'Estático'],
+    ['Cap. carga não drenada', fe(function (r) { return r.capNd.Rd / r.capNd.Ed; }), 'Estático'],
+    ['Cap. carga drenada', fe(function (r) { return r.capD.Rd / r.capD.Ed; }), 'Estático'],
+    ['Derrubamento EQU', [R.equ.Rd / R.equ.Ed, 'EQU'], 'Estático']];
+  if (!sem) items = items.concat([
+    ['Deslizamento coesivo', fs_(function (c) { return c.desCoes.Rd / c.desCoes.Ed; }), 'Sísmico'],
+    ['Deslizamento atrítico', fs_(function (c) { return c.desAtr.Rd / c.desAtr.Ed; }), 'Sísmico'],
+    ['Anexo F (λ, ' + f.tipoF + ')', fs_(function (c) { return c.anexoF[f.tipoF].lambda; }), 'Sísmico'],
+    ['Cap. carga EC7 Anexo D', fs_(function (c) { return c.capEC7.Rd / c.capEC7.Ed; }), 'Sísmico'],
+    ['Derrubamento', fs_(function (c) { return c.Mrd / c.Msd; }), 'Sísmico']]);
+  var W = 480, L = 168, Rp = 70, rh = 28, top = 22, gap = 12;
+  var nS = items.filter(function (it) { return it[2] === 'Sísmico'; }).length;
+  var H = top + items.length * rh + (nS ? gap + 18 : 0) + 40;
+  var xmax = 4, X = function (v) { return L + Math.min(v, xmax) / xmax * (W - L - Rp); };
+  var yb = H - 36, s = '';
+  s += '<rect x="' + L + '" y="' + (top - 6) + '" width="' + (X(1) - L) + '" height="' + (yb - top + 6) + '" fill="var(--ko-bg)" opacity=".55"/>';
+  for (var t = 0; t <= xmax * 2; t++) { var tv = t / 2; s += '<line x1="' + X(tv) + '" x2="' + X(tv) + '" y1="' + (top - 6) + '" y2="' + yb + '" stroke="var(--grid)"' + (t % 2 ? ' stroke-dasharray="2 3"' : '') + '/>' + (t % 2 ? '' : '<text x="' + X(tv) + '" y="' + (yb + 13) + '" text-anchor="middle" font-size="11" fill="var(--muted)" class="num">' + tv + '</text>'); }
+  s += '<text x="' + ((L + X(xmax)) / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="10.5" fill="var(--muted)">FS = R<tspan font-size="8" dy="2">d</tspan><tspan dy="-2"> / E</tspan><tspan font-size="8" dy="2">d</tspan><tspan dy="-2"> (Anexo F: λ)</tspan></text>';
+  s += '<text x="0" y="12" font-size="11" font-weight="600" fill="var(--muted)" letter-spacing=".06em">ESTÁTICO</text><text x="' + W + '" y="12" text-anchor="end" font-size="10" fill="var(--muted)">mín. · governa</text>';
+  var y = top;
+  items.forEach(function (it, i) {
+    if (i === 5) { y += gap; s += '<text x="0" y="' + (y + 4) + '" font-size="11" font-weight="600" fill="var(--muted)" letter-spacing=".06em">SÍSMICO</text>'; y += 18; }
+    var v = it[1][0], gov = it[1][1], ok = v >= 1, w = Math.max(2, X(v) - L), cy = y + rh / 2;
+    var col = ok ? 'var(--ok)' : 'var(--ko)';
+    s += '<g data-tip="' + esc(it[2] + ' · ' + it[0] + ': ' + (it[0].indexOf('λ') >= 0 ? 'λ = ' : 'FS = ') + nf(v) + ' (' + gov + ')' + (ok ? ', cumpre' : ', não cumpre')) + '">' +
+      '<rect x="0" y="' + y + '" width="' + W + '" height="' + rh + '" fill="transparent"/>' +
+      '<text x="' + (L - 8) + '" y="' + (cy + 4) + '" text-anchor="end" font-size="12" fill="var(--fg)">' + esc(it[0]) + '</text>' +
+      '<rect x="' + L + '" y="' + (cy - 7) + '" width="' + w.toFixed(1) + '" height="14" rx="3" fill="' + col + '" opacity=".85"/>' +
+      (v > xmax ? '<path d="M' + (X(xmax) - 2) + ',' + (cy - 7) + ' l7,7 l-7,7 z" fill="' + col + '"/>' : '') +
+      '<text x="' + (W - 34) + '" y="' + (cy + 4) + '" text-anchor="end" font-size="11.5" font-weight="700" fill="' + col + '" class="num">' + nf(v) + '</text>' +
+      '<text x="' + W + '" y="' + (cy + 4) + '" text-anchor="end" font-size="10" fill="var(--muted)">' + gov + '</text></g>';
+    y += rh;
+  });
+  s += '<line x1="' + X(1) + '" x2="' + X(1) + '" y1="' + (top - 6) + '" y2="' + yb + '" stroke="var(--ko)" stroke-width="1.5" stroke-dasharray="4 3"/>';
+  var sg = R.sis.gov, c1 = e[0];
+  var st = [['Zona sísmica', sem ? '—' : (sg.tipo + '.' + sg.zona)], ['a<sub>g</sub> (m/s²)', sem ? '—' : nf(sg.ag)], ['k<sub>h</sub> / k<sub>v</sub>', sem ? '—' : nf(R.sis.kh, 3) + ' / ' + nf(R.sis.kv, 3)],
+    ['e<sub>d</sub> C1 / B/6 (m)', nf(c1.ed) + ' / ' + nf(R.geo.Base / 6)], ['σ<sub>máx</sub> C1 (kPa)', nf(c1.sigMax, 1)], ['AS1 adotada', 'Ø' + I.AS1.d + '//' + nf(I.AS1.s, I.AS1.s % 1 ? 1 : 0)]];
+  $('stats').innerHTML = st.map(function (q) { return '<div class="stat"><span>' + q[0] + '</span><b>' + q[1] + '</b></div>'; }).join('');
+  $('chFS').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Fatores de segurança mínimos">' + s + '</svg>';
+
+  // 2. Tensões no solo: valores nas extremidades, núcleo central, eixo em metros
+  var B = R.geo.Base, series = [
+    { n: 'AC1 C1', a: e[0].sigMax, b: e[0].sigMin, c: 'var(--s1)' },
+    { n: 'AC1 C2', a: e[1].sigMax, b: e[1].sigMin, c: 'var(--s2)' }];
+  if (!sem) { series.push({ n: 'Sismo kv +', a: sc[0].sigMax, b: sc[0].sigMin, c: 'var(--s3)' }); series.push({ n: 'Sismo kv −', a: sc[1].sigMax, b: sc[1].sigMin, c: 'var(--s4)' }); }
+  var vals = []; series.forEach(function (q) { vals.push(q.a, q.b); });
+  var vmax = niceMax(Math.max.apply(null, vals.concat([1])) * 1.05), vmin = Math.min(0, Math.min.apply(null, vals));
+  if (vmin < 0) vmin = -niceMax(-vmin);
+  var W2 = 400, H2 = 280, l2 = 44, r2 = 46, t2 = 14, b2 = 66;
+  var X2 = function (x) { return l2 + x / B * (W2 - l2 - r2); }, Y2 = function (v) { return t2 + (vmax - v) / (vmax - vmin) * (H2 - t2 - b2); };
+  var s2 = '', step = niceMax((vmax - vmin) / 8), yB = H2 - b2;
+  s2 += '<rect x="' + X2(B / 3) + '" y="' + t2 + '" width="' + (X2(2 * B / 3) - X2(B / 3)) + '" height="' + (yB - t2) + '" fill="var(--nrv-soft)" opacity=".7"/>';
+  s2 += '<text x="' + X2(B / 2) + '" y="' + (t2 + 11) + '" text-anchor="middle" font-size="10" fill="var(--nrv-ink)">núcleo central (B/3)</text>';
+  for (var v = Math.ceil(vmin / step) * step; v <= vmax + 1e-9; v += step) s2 += '<line x1="' + l2 + '" x2="' + X2(B) + '" y1="' + Y2(v) + '" y2="' + Y2(v) + '" stroke="' + (Math.abs(v) < 1e-9 ? 'var(--muted)' : 'var(--grid)') + '"/><text x="' + (l2 - 6) + '" y="' + (Y2(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)" class="num">' + nf(Math.abs(v) < 1e-9 ? 0 : v, 0) + '</text>';
+  [0, 0.25, 0.5, 0.75, 1].forEach(function (fr) { var xx = X2(fr * B); s2 += '<line x1="' + xx + '" x2="' + xx + '" y1="' + yB + '" y2="' + (yB + 4) + '" stroke="var(--muted)"/><text x="' + xx + '" y="' + (yB + 15) + '" text-anchor="middle" font-size="10.5" fill="var(--muted)" class="num">' + nf(fr * B, 2) + '</text>'; });
+  [B / 3, 2 * B / 3].forEach(function (xx) { s2 += '<line x1="' + X2(xx) + '" x2="' + X2(xx) + '" y1="' + t2 + '" y2="' + yB + '" stroke="var(--nrv)" stroke-width=".8" stroke-dasharray="3 3" opacity=".6"/>'; });
+  if (vmin < 0) s2 += '<rect x="' + l2 + '" y="' + Y2(0) + '" width="' + (X2(B) - l2) + '" height="' + (Y2(vmin) - Y2(0)) + '" fill="var(--ko-bg)" opacity=".6"/><text x="' + (X2(B) - 4) + '" y="' + (Y2(vmin) - 5) + '" text-anchor="end" font-size="10.5" fill="var(--ko)">tração (descolamento)</text>';
+  s2 += '<text x="' + l2 + '" y="' + (yB + 29) + '" font-size="10.5" fill="var(--muted)">O · biqueira</text><text x="' + X2(B) + '" y="' + (yB + 29) + '" text-anchor="end" font-size="10.5" fill="var(--muted)">calcanhar</text><text x="' + X2(B / 2) + '" y="' + (yB + 29) + '" text-anchor="middle" font-size="10.5" fill="var(--muted)">x (m)</text>';
+  s2 += '<text x="10" y="' + (t2 + (yB - t2) / 2) + '" font-size="11" fill="var(--muted)" transform="rotate(-90 10 ' + (t2 + (yB - t2) / 2) + ')" text-anchor="middle">σ (kPa)</text>';
+  series.forEach(function (q) {
+    s2 += '<g data-tip="' + esc(q.n + ': σ biqueira ' + nf(q.a, 1) + ' kPa · σ calcanhar ' + nf(q.b, 1) + ' kPa') + '"><line x1="' + X2(0) + '" y1="' + Y2(q.a) + '" x2="' + X2(B) + '" y2="' + Y2(q.b) + '" stroke="transparent" stroke-width="12"/>' +
+      '<line x1="' + X2(0) + '" y1="' + Y2(q.a) + '" x2="' + X2(B) + '" y2="' + Y2(q.b) + '" stroke="' + q.c + '" stroke-width="2"/>' +
+      '<circle cx="' + X2(0) + '" cy="' + Y2(q.a) + '" r="3.5" fill="' + q.c + '" stroke="var(--panel)" stroke-width="1.5"/><circle cx="' + X2(B) + '" cy="' + Y2(q.b) + '" r="3.5" fill="' + q.c + '" stroke="var(--panel)" stroke-width="1.5"/></g>';
+  });
+  // rótulos dos valores no calcanhar (direita), afastados para não se sobreporem
+  var lab = series.map(function (q) { return { y: Y2(q.b), v: q.b, c: q.c }; }).sort(function (a, b) { return a.y - b.y; });
+  for (var i = 1; i < lab.length; i++) if (lab[i].y - lab[i - 1].y < 12) lab[i].y = lab[i - 1].y + 12;
+  lab.forEach(function (q) { s2 += '<text x="' + (X2(B) + 6) + '" y="' + (q.y + 4) + '" font-size="10.5" font-weight="600" fill="' + q.c + '" class="num">' + nf(q.v, 1) + '</text>'; });
+  // e na biqueira (por dentro do gráfico, à direita do eixo)
+  var labA = series.map(function (q) { return { y: Y2(q.a), v: q.a, c: q.c }; }).sort(function (a, b) { return a.y - b.y; });
+  for (i = 1; i < labA.length; i++) if (labA[i].y - labA[i - 1].y < 12) labA[i].y = labA[i - 1].y + 12;
+  labA.forEach(function (q) { s2 += '<text x="' + (l2 + 7) + '" y="' + (q.y - 6 + 4) + '" font-size="10.5" font-weight="600" fill="' + q.c + '" class="num" paint-order="stroke" stroke="var(--panel)" stroke-width="3">' + nf(q.v, 1) + '</text>'; });
+  var lx = l2;
+  series.forEach(function (q) { s2 += '<rect x="' + lx + '" y="' + (H2 - 15) + '" width="14" height="3" rx="1.5" fill="' + q.c + '"/><text x="' + (lx + 19) + '" y="' + (H2 - 10) + '" font-size="11" fill="var(--fg)">' + q.n + '</text>'; lx += 88; });
+  $('chSig').innerHTML = '<svg viewBox="0 0 ' + W2 + ' ' + H2 + '" role="img" aria-label="Tensões no solo sob a base">' + s2 + '</svg>';
+
+  // 3. Esforços no paramento: MEd com MRd (AS1 e armadura reduzida), VEd com VRd,c
+  var A = R.arm, P = A.par, H1 = I.H1;
+  var mrd = function (As, d) { var w = As * 1e-4 / d * A.fyd / A.fcd; return (w - 0.605 * w * w) * d * d * A.fcd; };
+  var dAt = function (x) { var d0 = P[0].d - (P[1].d - P[0].d) / (P[1].x - P[0].x) * P[0].x; return d0 + (P[3].d - d0) * x / H1; };
+  var pts = [{ x: 0, M: 0, V: 0 }].concat(P.slice(0, 3).map(function (p) { return { x: p.x, M: p.M, V: p.V, VR: Math.max(p.VRdc, p.VRdcmin) }; }), [{ x: H1, M: P[3].M, V: P[3].V, VR: Math.max(P[3].VRdc, P[3].VRdcmin), base: true }]);
+  pts[0].VR = pts[1].VR;
+  var xRed = Math.max(0, H1 - A.disp.H);
+  var depths = [0, H1 / 4, H1 / 2, 3 * H1 / 4, H1];
+  var MR1 = depths.map(function (x) { return { x: x, v: mrd(A.AS1.prov, dAt(x)) }; });
+  var MRd2 = [0, xRed].map(function (x) { return { x: x, v: mrd(A.disp.As, dAt(x)) }; });
+  var W3 = 400, H3 = 304, t3 = 22, b3 = 80, pw = (W3 - 24) / 2;
+  var panel = function (x0, key, labT, unit, col, refs) {
+    var all = pts.map(function (p) { return p[key]; }); refs.forEach(function (r) { r.pts.forEach(function (q) { all.push(q.v); }); });
+    var vm = niceMax(Math.max.apply(null, all) * 1.02);
+    var l = x0 + 36, r = x0 + pw - 14;
+    var XX = function (v) { return l + v / vm * (r - l); }, YY = function (d) { return t3 + d / H1 * (H3 - t3 - b3); };
+    var o = '<text x="' + l + '" y="12" font-size="11" font-weight="600" fill="var(--muted)" letter-spacing=".04em">' + labT + ' (' + unit + ')</text>';
+    for (var k = 0; k <= 4; k++) { var vv = vm * k / 4; o += '<line x1="' + XX(vv) + '" x2="' + XX(vv) + '" y1="' + t3 + '" y2="' + (H3 - b3) + '" stroke="var(--grid)"/>' + (k % 2 ? '' : '<text x="' + XX(vv) + '" y="' + (H3 - b3 + 13) + '" text-anchor="middle" font-size="10.5" fill="var(--muted)" class="num">' + nf(vv, 0) + '</text>'); }
+    depths.forEach(function (dd) { o += '<line x1="' + l + '" x2="' + r + '" y1="' + YY(dd) + '" y2="' + YY(dd) + '" stroke="var(--grid)"/><text x="' + (l - 5) + '" y="' + (YY(dd) + 4) + '" text-anchor="end" font-size="10" fill="var(--muted)" class="num">' + nf(dd, 2) + '</text>'; });
+    o += '<line x1="' + l + '" x2="' + l + '" y1="' + t3 + '" y2="' + (H3 - b3) + '" stroke="var(--fg)" stroke-width="2.5"/>';
+    var poly = l + ',' + YY(0) + ' ' + pts.map(function (p) { return XX(p[key]).toFixed(1) + ',' + YY(p.x).toFixed(1); }).join(' ') + ' ' + l + ',' + YY(H1);
+    o += '<polygon points="' + poly + '" fill="' + col + '" opacity=".14"/><polyline points="' + pts.map(function (p) { return XX(p[key]).toFixed(1) + ',' + YY(p.x).toFixed(1); }).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="2"/>';
+    refs.forEach(function (rf) { o += '<polyline points="' + rf.pts.map(function (q) { return XX(q.v).toFixed(1) + ',' + YY(q.x).toFixed(1); }).join(' ') + '" fill="none" stroke="' + rf.c + '" stroke-width="1.6" stroke-dasharray="' + rf.dash + '"/>'; });
+    pts.slice(1).forEach(function (p) {
+      o += '<g data-tip="' + esc((p.base ? 'Base do paramento' : 'x = ' + nf(p.x, 3) + ' m') + ': ' + labT + ' = ' + nf(p[key]) + ' ' + unit) + '"><circle cx="' + XX(p[key]) + '" cy="' + YY(p.x) + '" r="9" fill="transparent"/><circle cx="' + XX(p[key]) + '" cy="' + YY(p.x) + '" r="3.5" fill="' + col + '" stroke="var(--panel)" stroke-width="1.5"/></g>' +
+        '<text x="' + (XX(p[key]) + 6) + '" y="' + (YY(p.x) - 5) + '" font-size="10" font-weight="' + (p.base ? 700 : 400) + '" fill="var(--fg)" class="num" paint-order="stroke" stroke="var(--panel)" stroke-width="3">' + nf(p[key], 1) + '</text>';
+    });
+    var ly = H3 - b3 + 28;
+    o += '<rect x="' + l + '" y="' + (ly - 4) + '" width="14" height="3" fill="' + col + '"/><text x="' + (l + 18) + '" y="' + ly + '" font-size="10" fill="var(--fg)">' + labT + '</text>';
+    refs.forEach(function (rf, j) { var yy = ly + 13 * (j + 1); o += '<line x1="' + l + '" x2="' + (l + 14) + '" y1="' + (yy - 3) + '" y2="' + (yy - 3) + '" stroke="' + rf.c + '" stroke-width="1.6" stroke-dasharray="' + rf.dash + '"/><text x="' + (l + 18) + '" y="' + yy + '" font-size="10" fill="var(--fg)">' + rf.n + '</text>'; });
+    return o;
+  };
+  var bar = function (b) { return 'Ø' + b.d + '//' + nf(b.s, b.s % 1 ? 1 : 0); };
+  var s3 = panel(0, 'M', 'MEd', 'kN·m/m', 'var(--s1)', [{ n: 'MRd AS1 ' + bar(I.AS1), pts: MR1, c: 'var(--ok)', dash: '5 3' }, { n: 'MRd reduzida ' + bar(I.ASd) + ' (0 a ' + nf(xRed, 2) + ' m)', pts: MRd2, c: 'var(--s3)', dash: '2 2' }]) +
+    panel(pw + 24, 'V', 'VEd', 'kN/m', 'var(--s4)', [{ n: 'VRd,c (sem armadura)', pts: pts.map(function (p) { return { x: p.x, v: p.VR }; }), c: 'var(--ok)', dash: '5 3' }]);
+  s3 += '<text x="' + (W3 / 2) + '" y="' + (H3 - 2) + '" text-anchor="middle" font-size="10" fill="var(--muted)">profundidade a partir do topo do paramento (m)</text>';
+  $('chPar').innerHTML = '<svg viewBox="0 0 ' + W3 + ' ' + H3 + '" role="img" aria-label="Momento e esforço transverso no paramento">' + s3 + '</svg>';
+}
+(function () {
+  var tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+  document.addEventListener('mousemove', function (ev) {
+    var g = ev.target.closest && ev.target.closest('.chart [data-tip]');
+    if (!g) { tip.hidden = true; return; }
+    tip.textContent = g.getAttribute('data-tip'); tip.hidden = false;
+    var x = Math.min(ev.clientX + 14, window.innerWidth - tip.offsetWidth - 8), y = ev.clientY + 16;
+    if (y + tip.offsetHeight > window.innerHeight - 8) y = ev.clientY - tip.offsetHeight - 12;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  });
+})();
+
+// ---------- Eventos ----------
+document.querySelectorAll('.tabs button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.tabs button').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    ['est', 'sis', 'arm', 'notas'].forEach(function (t) { $('tab-' + t).hidden = t !== b.dataset.tab; });
+  });
+});
+$('tblCheck').addEventListener('change', function (e) {
+  var t = e.target; if (!t || t.type !== 'checkbox') return;
+  var nr = Object.assign({}, REL);
+  if (t.dataset.rel) nr[t.dataset.rel] = t.checked;
+  else if (t.dataset.grp) {
+    var ks = t.dataset.grp === '*' ? $('tblCheck').querySelectorAll('input[data-rel]') : null;
+    (ks ? Array.prototype.map.call(ks, function (i) { return i.dataset.rel; }) : REL_GRUPOS[t.dataset.grp] || []).forEach(function (k) { nr[k] = t.checked; });
+  }
+  setRel(nr);
+  $('tblCheck').querySelectorAll('input[data-rel]').forEach(function (i) { i.checked = relOn(i.dataset.rel); i.closest('tr').classList.toggle('off', !i.checked); });
+  syncRelGroups();
+});
+$('frm').addEventListener('input', render);
+$('frm').addEventListener('change', render);
+$('frm').addEventListener('submit', function (e) { e.preventDefault(); });
+$('btnReset').addEventListener('click', function () { setForm(EXEMPLO); setRel({}); render(); });
+var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+setForm(Object.assign({}, EXEMPLO, saved || {}));
+var savedMeta = null; try { savedMeta = JSON.parse(localStorage.getItem(KEY + '-meta') || 'null'); } catch (e) {}
+META.forEach(function (k) { $('m_' + k).value = (savedMeta && savedMeta[k]) || ''; });
+if (!$('m_data').value) $('m_data').value = new Date().toISOString().slice(0, 10);
+render();
+
+// ---------- Relatórios ----------
+var LOGO_B64 = '{{LOGO_HD_B64}}', GLYPH_B64 = '{{GLYPH_HD_B64}}', FONT_R = '{{FONT_R}}', FONT_B = '{{FONT_B}}';
+var EXPORT_COLORS = { soil: '#c9a46a', 'soil-2': '#e8d6b4', conc: '#a7b1bd', fg: '#15202e', muted: '#5a6779', nrv: '#014B96', 'nrv-ink': '#013a75', panel: '#ffffff', water: '#2f7fd1' };
+function exportSVG() {
+  var inner = wallSVG(LAST.I, LAST.R).replace(/var\(--([a-z0-9-]+)\)/g, function (m, k) { return EXPORT_COLORS[k] || '#15202e'; });
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 430" width="520" height="430" font-family="Arial, Helvetica, sans-serif">' + inner + '</svg>';
+}
+function b64ToBytes(b64) { var s = atob(b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+function chartSVG(id) {
+  var el = $(id).querySelector('svg'); if (!el) return null;
+  var vb = el.getAttribute('viewBox').split(/\s+/).map(Number), cs = getComputedStyle(document.documentElement);
+  var inner = el.innerHTML.replace(/var\(--([a-z0-9-]+)\)/g, function (m, k) { return (cs.getPropertyValue('--' + k) || '').trim() || EXPORT_COLORS[k] || '#15202e'; })
+    .replace(/ data-tip="[^"]*"/g, '').replace(/<[^>]*fill="transparent"[^>]*\/>/g, '').replace(/stroke="transparent"/g, 'stroke="none"');
+  return { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + vb[2] + ' ' + vb[3] + '" width="' + vb[2] + '" height="' + vb[3] + '" font-family="Arial, Helvetica, sans-serif">' + inner + '</svg>', w: vb[2], h: vb[3] };
+}
+function bandSVG() {
+  // barra da capa (Word): faixa azul, ícone invertido, NRV | CONSULTORES / DE ENGENHARIA
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="595" height="182" viewBox="0 0 595 182"><rect width="595" height="176" fill="#014B96"/><rect y="176" width="416.5" height="6" fill="#4f8fd0"/><rect x="416.5" y="176" width="178.5" height="6" fill="#b9d3ee"/>' +
+    '<image href="data:image/png;base64,' + GLYPH_B64 + '" x="40" y="45" width="86" height="86"/>' +
+    '<text x="144" y="109.5" font-family="Arial, Liberation Sans, sans-serif" font-weight="800" font-size="58" fill="#fff">NRV</text>' +
+    '<rect x="280" y="66" width="2" height="44" fill="#fff"/>' +
+    '<g font-family="Arial, Liberation Sans, sans-serif" font-weight="700" font-size="12.5" letter-spacing="2.5" fill="#fff"><text x="298" y="82">CONSULTORES</text><text x="298" y="104">DE ENGENHARIA</text></g></svg>';
+}
+function svgToPng(svg, scale, W, H) {
+  W = W || 520; H = H || 430;
+  return new Promise(function (res, rej) {
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas'); c.width = W * scale; c.height = H * scale;
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      var url = c.toDataURL('image/png'); res({ svg: svg, dataUrl: url, bytes: b64ToBytes(url.split(',')[1]), ratio: H / W });
+    };
+    img.onerror = function () { rej(new Error('desenho')); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+function metaNow() {
+  var m = {}; META.forEach(function (k) { m[k] = $('m_' + k).value.trim(); });
+  if (m.data) { var p = m.data.split('-'); if (p.length === 3) m.data = p[2] + '/' + p[1] + '/' + p[0]; }
+  var d = new Date(); m.gerado = d.toLocaleDateString('pt-PT') + ' ' + d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+  return m;
+}
+function slug(s) { return (s || 'Muro').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'Muro'; }
+var dlPromise = window.claude && window.claude.use ? window.claude.use('downloads').catch(function () { return null; }) : Promise.resolve(undefined);
+function toast(msg, err) { var t = $('toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); }
+var MSG = { declined: 'Transferência cancelada.', rate_limited: 'Já há um pedido de transferência aberto. Tente de novo dentro de momentos.', host_unavailable: 'Esta aplicação não consegue guardar ficheiros. Abra a página num navegador ou computador.' };
+async function saveFile(name, data) {
+  var dl = await dlPromise;
+  if (dl === undefined) {
+    var blob = new Blob([data]), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    return true;
+  }
+  if (!dl) { toast('Não é possível guardar ficheiros nesta vista da página.', true); return false; }
+  await dl.save({ filename: name, data: data });
+  return true;
+}
+async function exportar(fmt, opts) {
+  if (!LAST) return;
+  var bs = document.querySelectorAll('.actions .btn[data-fmt]'); bs.forEach(function (b) { b.disabled = true; });
+  toast('A preparar o relatório ' + fmt.toUpperCase() + '…');
+  try {
+    var meta = metaNow();
+    var M = NRVReport.build(LAST.I, LAST.R, LAST.f, meta, MUN, opts);
+    if (!M.sections.length) throw new Error('não escolheu nenhuma secção');
+    var srcs = { seccao: { svg: exportSVG(), w: 520, h: 430 }, sig: chartSVG('chSig'), par: chartSVG('chPar') }, figs = {}, data, ext = fmt;
+    var used = {}; M.sections.forEach(function (sc) { sc.blocks.forEach(function (b) { if (b.t === 'img' && srcs[b.key]) used[b.key] = true; }); });
+    M.sections.forEach(function (sc) { sc.blocks = sc.blocks.filter(function (b) { return b.t !== 'img' || used[b.key]; }); });
+    for (var k in used) figs[k] = fmt === 'html' ? { svg: srcs[k].svg } : await svgToPng(srcs[k].svg, 4, srcs[k].w, srcs[k].h);
+    if (fmt === 'docx') figs.barra = await svgToPng(bandSVG(), 4, 595, 182);
+    figs.capa = figs.seccao || (fmt === 'html' ? { svg: srcs.seccao.svg } : await svgToPng(srcs.seccao.svg, 4, srcs.seccao.w, srcs.seccao.h));
+    if (fmt === 'html') data = NRVReport.toHTML(M, 'data:image/png;base64,' + LOGO_B64, figs, 'data:image/png;base64,' + GLYPH_B64);
+    else if (fmt === 'docx') data = NRVReport.toDOCX(M, b64ToBytes(LOGO_B64), figs, b64ToBytes(GLYPH_B64));
+    else {
+      if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('A biblioteca de PDF não carregou. Verifique a ligação e recarregue a página.');
+      data = NRVReport.toPDF(M, window.jspdf.jsPDF, { r: FONT_R, b: FONT_B }, 'data:image/png;base64,' + LOGO_B64, figs, 'data:image/png;base64,' + GLYPH_B64);
+    }
+    var name = 'NRV_Relatorio_Muro_' + slug(meta.obra || meta.ref) + '_' + new Date().toISOString().slice(0, 10) + '.' + ext;
+    if (await saveFile(name, data)) toast('Relatório guardado: ' + name);
+  } catch (e) {
+    toast((e && MSG[e.code]) || ('Não foi possível gerar o relatório: ' + ((e && e.message) || e)), !(e && e.code === 'declined'));
+  } finally { bs.forEach(function (b) { b.disabled = false; }); }
+}
+// ---------- Escolha do conteúdo ----------
+var GRUPOS = [
+  ['Geral', [['resumo', 'Resumo das verificações'], ['seccao', 'Secção transversal (desenho)'], ['dados', 'Dados de entrada'], ['press', 'Pressupostos e normas']]],
+  ['Gráficos', [['grSig', 'Tensões no solo'], ['grPar', 'Esforços no paramento']]],
+  ['Estático (EC7)', [['pesos', 'Pesos próprios e braços'], ['c1D', 'Combinação 1, detalhe'], ['c2D', 'Combinação 2, detalhe'], ['equD', 'Derrubamento (EQU), detalhe']]],
+  ['Sísmico (EC8)', [['acao', 'Ação sísmica'], ['impulsos', 'Impulsos e centros de gravidade'], ['kvpD', 'Esforços e verificações kv +, detalhe'], ['kvmD', 'Esforços e verificações kv −, detalhe'], ['anexoF', 'Detalhe do Anexo F'], ['opcoesDesl', 'Efeito do passivo e do dente no deslizamento']], 'sis'],
+  ['Armaduras (EC2)', [['armEsf', 'Esforços e cálculo (paramento e sapata)'], ['armAdot', 'Armaduras adotadas'], ['fend', 'Controlo da fendilhação']]]
+];
+var OPT_KEY = KEY + '-relatorio';
+(function () {
+  var body = $('dlgBody'), saved = {};
+  try { saved = JSON.parse(localStorage.getItem(OPT_KEY) || '{}') || {}; } catch (e) {}
+  GRUPOS.forEach(function (g, gi) {
+    var fs = document.createElement('fieldset'); fs.id = 'grp' + gi; if (g[2]) fs.dataset.sis = '1';
+    var lg = document.createElement('legend'); lg.textContent = g[0]; fs.appendChild(lg);
+    var all = document.createElement('label'); all.className = 'ck grp';
+    all.innerHTML = '<input type="checkbox" class="gall"><span>Todo o grupo</span>'; fs.appendChild(all);
+    g[1].forEach(function (it) {
+      var l = document.createElement('label'); l.className = 'ck';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'op_' + it[0]; cb.checked = saved[it[0]] !== false;
+      var sp = document.createElement('span'); sp.textContent = it[1];
+      l.appendChild(cb); l.appendChild(sp); fs.appendChild(l);
+    });
+    var sync = function () { var cbs = fs.querySelectorAll('input:not(.gall)'), n = 0; cbs.forEach(function (c) { if (c.checked) n++; }); var ga = fs.querySelector('.gall'); ga.checked = n === cbs.length; ga.indeterminate = n > 0 && n < cbs.length; };
+    fs.addEventListener('change', function (ev) { if (ev.target.classList.contains('gall')) fs.querySelectorAll('input:not(.gall)').forEach(function (c) { c.checked = ev.target.checked; }); sync(); });
+    body.appendChild(fs); sync();
+  });
+})();
+function readOpts() { var o = {}; GRUPOS.forEach(function (g) { g[1].forEach(function (it) { o[it[0]] = $('op_' + it[0]).checked; }); }); return o; }
+function reportOpts() {
+  var o = readOpts();
+  Object.keys(REL).forEach(function (k) { o[k] = REL[k]; });
+  // Um grupo do quadro sem nenhuma verificação marcada sai do relatório por inteiro.
+  Object.keys(REL_GRUPOS).forEach(function (g) { if (!REL_GRUPOS[g].some(relOn)) o[g] = false; });
+  return o;
+}
+function setAll(v) { document.querySelectorAll('#dlgBody input[type=checkbox]').forEach(function (c) { c.checked = v; c.indeterminate = false; }); }
+var lastFocus = null;
+function openDlg(fmt) {
+  lastFocus = document.activeElement;
+  document.querySelector('#dlg input[name=fmt][value="' + fmt + '"]').checked = true;
+  var sem = !LAST || LAST.R.sis.kh === 0;
+  document.querySelectorAll('#dlgBody fieldset[data-sis]').forEach(function (f) { f.disabled = sem; });
+  $('dlg').hidden = false; $('dlgGo').focus();
+}
+function closeDlg() { $('dlg').hidden = true; if (lastFocus) lastFocus.focus(); }
+$('dlgCancel').addEventListener('click', closeDlg);
+$('dlg').addEventListener('click', function (e) { if (e.target === $('dlg')) closeDlg(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('dlg').hidden) closeDlg(); });
+$('dlgAll').addEventListener('click', function () { setAll(true); });
+$('dlgNone').addEventListener('click', function () { setAll(false); });
+$('dlgGo').addEventListener('click', function () {
+  var fmt = document.querySelector('#dlg input[name=fmt]:checked').value;
+  try { localStorage.setItem(OPT_KEY, JSON.stringify(readOpts())); } catch (e) {}
+  var o = reportOpts();
+  if (LAST && LAST.R.sis.kh === 0) GRUPOS.forEach(function (g) { if (g[2]) g[1].forEach(function (it) { o[it[0]] = false; }); });
+  closeDlg(); exportar(fmt, o);
+});
+document.querySelectorAll('.actions .btn[data-fmt]').forEach(function (b) { b.addEventListener('click', function () { openDlg(b.dataset.fmt); }); });
+
+// ---------- Guardar / abrir JSON ----------
+$('btnSaveJson').addEventListener('click', async function () {
+  var meta = {}; META.forEach(function (k) { meta[k] = $('m_' + k).value; });
+  var doc = { aplicacao: 'NRV Muros L', formato: 1, guardado: new Date().toISOString(), relatorio: meta, dados: readForm(), verificacoesNoRelatorio: Object.assign({}, REL), partesDoRelatorio: readOpts() };
+  var name = 'NRV_Muro_' + slug(meta.obra || meta.ref) + '_' + new Date().toISOString().slice(0, 10) + '.json';
+  try { if (await saveFile(name, JSON.stringify(doc, null, 2))) toast('Cálculo guardado: ' + name); }
+  catch (e) { toast((e && MSG[e.code]) || ('Não foi possível guardar: ' + ((e && e.message) || e)), !(e && e.code === 'declined')); }
+});
+$('btnOpenJson').addEventListener('click', function () { $('fileJson').value = ''; $('fileJson').click(); });
+$('fileJson').addEventListener('change', function () {
+  var file = this.files && this.files[0]; if (!file) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    try {
+      var d = JSON.parse(rd.result);
+      if (!d || d.aplicacao !== 'NRV Muros L' || typeof d.dados !== 'object') throw new Error('o ficheiro não é um cálculo guardado por esta aplicação');
+      var dados = {}; IDS.forEach(function (k) { if (d.dados[k] !== undefined && d.dados[k] !== null) dados[k] = String(d.dados[k]); });
+      setForm(Object.assign({}, EXEMPLO, dados));
+      META.forEach(function (k) { $('m_' + k).value = (d.relatorio && typeof d.relatorio[k] === 'string') ? d.relatorio[k] : ''; });
+      try { localStorage.setItem(KEY + '-meta', JSON.stringify(d.relatorio || {})); } catch (e) {}
+      setRel(d.verificacoesNoRelatorio || {});
+      if (d.partesDoRelatorio && typeof d.partesDoRelatorio === 'object') { GRUPOS.forEach(function (g) { g[1].forEach(function (it) { if (typeof d.partesDoRelatorio[it[0]] === 'boolean') $('op_' + it[0]).checked = d.partesDoRelatorio[it[0]]; }); }); try { localStorage.setItem(OPT_KEY, JSON.stringify(readOpts())); } catch (e) {} document.querySelectorAll('#dlgBody fieldset').forEach(function (f) { f.dispatchEvent(new Event('change')); }); }
+      render();
+      toast('Cálculo aberto: ' + file.name + (d.guardado ? ' (guardado em ' + new Date(d.guardado).toLocaleString('pt-PT') + ')' : ''));
+    } catch (e) { toast('Não foi possível abrir o ficheiro: ' + (e.message || e) + '.', true); }
+  };
+  rd.onerror = function () { toast('Não foi possível ler o ficheiro.', true); };
+  rd.readAsText(file);
+});
+document.querySelectorAll('[id^="m_"]').forEach(function (el) { el.addEventListener('input', function () { var m = {}; META.forEach(function (k) { m[k] = $('m_' + k).value; }); try { localStorage.setItem(KEY + '-meta', JSON.stringify(m)); } catch (e) {} }); });
+// ---------- Ajuda de preenchimento ----------
+var HELP_IMG = {{HELPIMG}};
+var HELP = {
+  solos: { t: 'Solos', tip: 'φ\', c\' e c<sub>u</sub> do solo de fundação entram no deslizamento e na capacidade de carga. Sem estudo geotécnico, use a tabela "Valores típicos".', imgs: [[4, 'Deslizamento pela base: δ<sub>d</sub> = φ\'<sub>cv;d</sub> (betonada contra o terreno) ou 2/3 φ\'<sub>cv;d</sub> (pré-fabricada); em condições não drenadas R<sub>H,d</sub> = c<sub>u;d</sub>·B\'.'], [5, 'Capacidade de carga em condições não drenadas (EC7, Anexo D).'], [6, 'Capacidade de carga em condições drenadas (EC7, Anexo D).'], [36, 'Coeficientes parciais, situações persistentes e transitórias (parâmetros do solo e ações).'], [37, 'Coeficientes parciais de resistência para estruturas de suporte.']] },
+  fundacao: { t: 'Tipo de fundação', tip: 'Fundação betonada contra o terreno: δ = φ\'. Fundação pré-fabricada: δ = 2/3 φ\'.', imgs: [[4, 'Rotura por deslizamento pela base (ELU STR/GEO).']] },
+  geo: { t: 'Geometria', tip: 'Pré-dimensionamento: H2 ≈ H1/12 a H1/10 · A ≈ H1/10 a H1/8 · B ≈ H1/12 a H1/10 · C ≈ (H1 + H2)/2 · D = 0,20 a 0,30 m.', imgs: [[2, 'Dimensões do muro, sobrecarga q e inclinação do terreno β.'], [3, 'Pormenor de cada dimensão e do dente (C1, C2, C3).']] },
+  dente: { t: 'Dente e passivo no deslizamento', tip: 'Com o dente, a rotura passa pelo plano por baixo do dente e o passivo atua também na altura C3. Deixe C1 = C2 = C3 = 0 se não houver dente.', imgs: [[3, 'Dente: C1 distância à biqueira, C2 largura, C3 altura.'], [7, 'Deslizamento sísmico: V<sub>Ed</sub> ≤ F<sub>Rd</sub> + E<sub>p;d</sub>.']] },
+  acoes: { t: 'Ações', tip: 'Por defeito, q = 10 kN/m². Em sismo a sobrecarga entra com ψ2·q; hf é a altura de terras à frente do muro.', imgs: [[2, 'Sobrecarga q sobre o terrapleno.'], [10, 'Derrubamento estático (EQU): impulsos de terras, peso do muro, impulso da água e passivo.'], [7, 'Deslizamento sísmico com o passivo E<sub>p;d</sub>.']] },
+  sismo: { t: 'Ação sísmica', tip: 'O concelho define as zonas sísmicas (tipo 1 e tipo 2); a classe de importância e o tipo de terreno ajustam a aceleração. d<sub>r</sub> é o deslocamento admissível do muro, que define o fator r.', imgs: [[28, 'Classe de importância e coeficiente γ<sub>I</sub> (Anexo Nacional).'], [21, 'Impulso de terras sob condições sísmicas (Mononobe-Okabe).'], [22, 'Impulso ativo sísmico, geometria genérica, e expressão de K<sub>AE</sub>.'], [29, 'Coeficientes parciais em situações acidentais.'], [9, 'Derrubamento sísmico (EQU): k<sub>h</sub>·W e W(1 ± k<sub>v</sub>).']] },
+  classe: { t: 'Classe de importância', tip: 'Muros correntes: classe II.', imgs: [[28, 'Classes de importância, períodos de retorno e γ<sub>I</sub>.']] },
+  anexoF: { t: 'EC8-5 Anexo F', tip: 'Escolha "coerente" para argilas e siltes (solos puramente coerentes) e "incoerente" para areias e cascalhos.', imgs: [[8, 'Capacidade de carga sísmica, critério do Anexo F.'], [25, 'Solos puramente coerentes: N<sub>máx</sub> e força de inércia F.'], [33, 'Solos puramente incoerentes: N<sub>máx</sub> e força de inércia F.'], [26, 'Quadro F.1: parâmetros numéricos.'], [27, 'Quadro F.2: coeficiente parcial de modelo γ<sub>Rd</sub>.']] },
+  arm: { t: 'Armaduras', tip: 'AS1 é a armadura principal do paramento (tardoz); AS2 e AS3 valem AS1/4; AS4 é a armadura da sapata. H é a altura a partir da qual se pode reduzir AS1.', imgs: [[1, 'Disposição das armaduras AS1 a AS4.'], [35, 'Diâmetro e espaçamento máximos dos varões para controlo da fendilhação.']] },
+  verif: { t: 'Verificações', tip: 'Fórmulas usadas em cada verificação.', imgs: [[4, 'Deslizamento estático.'], [5, 'Capacidade de carga não drenada.'], [6, 'Capacidade de carga drenada.'], [10, 'Derrubamento estático (EQU).'], [7, 'Deslizamento sísmico.'], [8, 'Capacidade de carga sísmica, Anexo F.'], [9, 'Derrubamento sísmico.']] }
+};
+var HELP_ORDER = [['geo', 'Geometria'], ['dente', 'Dente'], ['solos', 'Solos'], ['acoes', 'Ações'], ['sismo', 'Sismo'], ['anexoF', 'Anexo F'], ['arm', 'Armaduras'], ['verif', 'Verificações']];
+var hlpFocus = null;
+function showHelp(key) {
+  var h = HELP[key]; if (!h) return;
+  $('hlpT').textContent = 'Ajuda de preenchimento · ' + h.t;
+  $('hlpNav').innerHTML = HELP_ORDER.map(function (o) { return '<button type="button" data-k="' + o[0] + '" aria-pressed="' + (o[0] === key) + '">' + o[1] + '</button>'; }).join('');
+  $('hlpBody').innerHTML = (h.tip ? '<div class="tipbox">' + h.tip + '</div>' : '') + h.imgs.map(function (im) {
+    var d = HELP_IMG[im[0]]; if (!d) return '';
+    return '<figure><img src="' + d.src + '" width="' + d.w + '" height="' + d.h + '" alt="" loading="lazy"><figcaption>' + im[1] + '</figcaption></figure>';
+  }).join('');
+  $('hlpBody').scrollTop = 0;
+  if ($('hlp').hidden) { hlpFocus = document.activeElement; $('hlp').hidden = false; $('hlpClose').focus(); }
+}
+function closeHelp() { $('hlp').hidden = true; if (hlpFocus) hlpFocus.focus(); }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('.info[data-help]');
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation(); showHelp(b.dataset.help);
+}, true);
+$('hlpNav').addEventListener('click', function (e) { var b = e.target.closest('button[data-k]'); if (b) showHelp(b.dataset.k); });
+$('hlpClose').addEventListener('click', closeHelp);
+$('hlp').addEventListener('click', function (e) { if (e.target === $('hlp')) closeHelp(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('hlp').hidden) closeHelp(); });
+</script>
