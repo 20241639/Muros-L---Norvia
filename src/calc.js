@@ -355,29 +355,58 @@ var MurosCalc = (function () {
     var pb = par[3];
     var ASTpar = pb.V > Math.max(pb.VRdc, pb.VRdcmin) ? pb.V / (pb.d * 0.9 * fyd * 1.73) * 1e4 : null;
 
-    // Sapata (STR 1,35G + 1,5Q)
+    // Sapata: envolvente de dois cenários STR
+    //  'desf' : 1,35·G + 1,5·Q (peso e sobrecarga desfavoráveis)
+    //  'fav'  : peso favorável (γG = 1,0, sem sobrecarga sobre o calcanhar) com impulsos majorados (1,35 / 1,5)
     var e1 = R.est[0];
-    var Vstr = 1.35 * (sumW + e1.IaV) + 1.5 * (e1.IaqV + q * C);
-    var Mstr = 1.35 * (MW + e1.IaV * (-c0) + e1.IaH * H / 3) + 1.5 * (e1.IaqV * (-c0) + e1.IaqH * H / 2 + q * C * nW.Ws1);
-    var eS = Mstr / Vstr, ae = Math.abs(eS);
-    var sT = ae <= Base / 6 ? Vstr / Base * (1 + 6 * ae / Base) : 2 * Vstr / (3 * (Base / 2 - ae));
-    var sH = ae <= Base / 6 ? Vstr / Base * (1 - 6 * ae / Base) : 0;
-    var kd = ae <= Base / 6 ? (sT - sH) / Base : sT / (3 * (Base / 2 - ae));
     var x0 = A + B / 2;
-    var sx0 = Math.max(0, sT - kd * x0);
-    var Lc = Math.max(0, Math.min(Base, sT / kd) - x0);
-    var Mup = sx0 * Lc * Lc / 2 - kd * Lc * Lc * Lc / 3;
-    var Vup = sx0 * Lc - kd * Lc * Lc / 2;
-    var Minf = (2 * sT + sx0) / 6 * x0 * x0 - 1.35 * gc * H2 * x0 * x0 / 2;
-    var Vinf = (sT + sx0) / 2 * x0 - 1.35 * gc * H2 * x0;
-    var pSup = 1.35 * (gA * H1 + gc * H2) + 1.5 * q;
-    var Msup = pSup * Math.pow(C + B / 2, 2) / 2 - Mup;
-    var Vsup = pSup * (C + B / 2) - Vup;
+    // reação do terreno σ(x) linear por troços (x a partir da biqueira), com descolamento
+    var reacao = function (V, M) {
+      var e = M / V, ae = Math.abs(e), r = { e: e };
+      if (ae <= Base / 6) {
+        r.sT = V / Base * (1 + 6 * e / Base); r.sH = V / Base * (1 - 6 * e / Base);
+        r.a = r.sT; r.b = (r.sH - r.sT) / Base; r.x1 = 0; r.x2 = Base; r.Lc = Base;
+      } else {
+        var L = 3 * (Base / 2 - ae), sm = 2 * V / L; r.Lc = L;
+        if (e > 0) { r.sT = sm; r.sH = 0; r.a = sm; r.b = -sm / L; r.x1 = 0; r.x2 = L; }
+        else { r.sT = 0; r.sH = sm; r.b = sm / L; r.a = sm - r.b * Base; r.x1 = Base - L; r.x2 = Base; }
+      }
+      r.k = Math.abs(r.b);
+      r.at = function (x) { return (x < r.x1 - 1e-12 || x > r.x2 + 1e-12) ? 0 : Math.max(0, r.a + r.b * x); };
+      return r;
+    };
+    // resultante (F) e momento em relação a xr (M = ∫σ·(x − xr)) de σ no intervalo [u, w]
+    var integra = function (r, u, w, xr) {
+      var lo = Math.max(u, r.x1), hi = Math.min(w, r.x2);
+      if (hi <= lo) return { F: 0, M: 0 };
+      var a = r.a, b = r.b, d1 = hi - lo, d2 = (hi * hi - lo * lo) / 2, d3 = (hi * hi * hi - lo * lo * lo) / 3;
+      return { F: a * d1 + b * d2, M: a * d2 + b * d3 - xr * (a * d1 + b * d2) };
+    };
+    var cenario = function (id, gGw, gQw) {
+      var V = gGw * sumW + 1.35 * e1.IaV + 1.5 * e1.IaqV + gQw * q * C;
+      var M = gGw * MW + 1.35 * (e1.IaV * (-c0) + e1.IaH * H / 3) + 1.5 * (e1.IaqV * (-c0) + e1.IaqH * H / 2) + gQw * q * C * nW.Ws1;
+      var r = reacao(V, M);
+      var Lh = Base - x0;
+      var toe = integra(r, 0, x0, x0), heel = integra(r, x0, Base, x0);
+      var pInf = gGw * gc * H2, pSup = gGw * (gA * H1 + gc * H2) + gQw * q;
+      return {
+        id: id, nome: id === 'desf' ? '1,35·G + 1,5·Q' : 'G favorável (γG = 1,0, sem q) + impulsos 1,35 / 1,5',
+        V: V, M: M, e: r.e, sT: r.sT, sH: r.sH, k: r.k, Lc: r.Lc, sx0: r.at(x0), pSup: pSup, pInf: pInf,
+        Minf: -toe.M - pInf * x0 * x0 / 2, Vinf: toe.F - pInf * x0,
+        Mup: heel.M, Vup: heel.F, Msup: pSup * Lh * Lh / 2 - heel.M, Vsup: pSup * Lh - heel.F
+      };
+    };
+    var cDesf = cenario('desf', 1.35, 1.5), cFav = cenario('fav', 1.0, 0);
+    var gov = function (k) { return cFav[k] > cDesf[k] ? cFav : cDesf; };
+    var gMi = gov('Minf'), gVi = gov('Vinf'), gMs = gov('Msup'), gVs = gov('Vsup');
+    var Minf = gMi.Minf, Vinf = gVi.Vinf, Msup = gMs.Msup, Vsup = gVs.Vsup;
+    var Vstr = cDesf.V, Mstr = cDesf.M, eS = cDesf.e, sT = cDesf.sT, sH = cDesf.sH, kd = cDesf.k, sx0 = cDesf.sx0, Lc = Base - x0, Mup = cDesf.Mup, Vup = cDesf.Vup, pSup = cDesf.pSup;
     var fInf = flex(Minf, dSap), fSup = flex(Msup, dSap);
     var sap = {
       Vstr: Vstr, Mstr: Mstr, e: eS, sT: sT, sH: sH, k: kd, x0: x0, sx0: sx0, Lc: Lc, Mup: Mup, Vup: Vup, pSup: pSup,
-      inf: { M: Minf, V: Vinf, d: dSap, VRdc: vrdc(kSap, rhoSap, dSap), VRdcmin: vrdcmin(kSap, dSap), mu: fInf.mu, w: fInf.w, As: fInf.As, Asmin: fInf.Asmin },
-      sup: { M: Msup, V: Vsup, d: dSap, VRdc: vrdc(kSap, rhoSap, dSap), VRdcmin: vrdcmin(kSap, dSap), mu: fSup.mu, w: fSup.w, As: fSup.As, Asmin: fSup.Asmin }
+      cenarios: [cDesf, cFav],
+      inf: { M: Minf, V: Vinf, govM: gMi.id, govV: gVi.id, d: dSap, VRdc: vrdc(kSap, rhoSap, dSap), VRdcmin: vrdcmin(kSap, dSap), mu: fInf.mu, w: fInf.w, As: fInf.As, Asmin: fInf.Asmin },
+      sup: { M: Msup, V: Vsup, govM: gMs.id, govV: gVs.id, d: dSap, VRdc: vrdc(kSap, rhoSap, dSap), VRdcmin: vrdcmin(kSap, dSap), mu: fSup.mu, w: fSup.w, As: fSup.As, Asmin: fSup.Asmin }
     };
     var ASTsap = sap.inf.V > Math.max(sap.inf.VRdc, sap.inf.VRdcmin) ? sap.inf.V / (dSap * 0.9 * fyd * 1.73) * 1e4 : null;
 

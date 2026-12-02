@@ -77,6 +77,13 @@ select { font-family: var(--f-body); }
 input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--nrv); outline-offset: 1px; }
 .unit { font-family: var(--f-num); font-size: .72rem; color: var(--muted); }
 .bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.req { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; font-size: .78rem; color: var(--muted); }
+.req b { font-family: var(--f-num); font-variant-numeric: tabular-nums; color: var(--fg); font-weight: 600; }
+.req .st, .reqsum .st { margin-left: auto; font: 700 .72rem var(--f-num); padding: 1px 7px; border-radius: 999px; }
+.st.ok { background: var(--ok-bg); color: var(--ok); } .st.ko { background: var(--ko-bg); color: var(--ko); }
+.reqsum { display: grid; gap: 3px; font-size: .78rem; color: var(--muted); }
+.reqsum > div { display: flex; align-items: center; gap: 8px; border-bottom: 1px dashed var(--line); padding: 2px 0; }
+.reqsum b { font-family: var(--f-num); font-variant-numeric: tabular-nums; color: var(--fg); font-weight: 600; }
 .hint { grid-column: 1 / -1; font-size: .78rem; color: var(--muted); }
 .main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: stretch; }
@@ -86,6 +93,8 @@ input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-v
   .top > .card { contain: size; }
   .top > .card > .scroll { flex: 1 1 0; min-height: 120px; overflow-y: auto; scrollbar-width: thin; }
   .top > .card > .scroll th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
+  .top > .card > .scroll > table.checks { height: 100%; }
+  .top > .card > .scroll > table.checks td { padding-top: 6px; padding-bottom: 6px; }
 }
 @media (min-width: 1151px) and (max-width: 1450px) {
   .top .col { display: contents; }
@@ -102,7 +111,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-v
 .card h3 { font: 600 .95rem var(--f-head); margin: 18px 0 8px; letter-spacing: .02em; }
 .card h3:first-child { margin-top: 0; }
 svg text { font-family: var(--f-num); }
-#dwg text { font-family: var(--f-body); }
+#dwg text, #reb text { font-family: var(--f-body); }
 .verdict { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; font-weight: 500; }
 .verdict.ok { background: var(--ok-bg); color: var(--ok); }
 .verdict.ko { background: var(--ko-bg); color: var(--ko); }
@@ -124,6 +133,14 @@ svg text { font-family: var(--f-num); }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: -4px -16px 14px; padding: 0 12px; overflow-x: auto; }
 .tabs button { font: 600 .9rem var(--f-head); letter-spacing: .03em; text-transform: uppercase; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 10px 8px; color: var(--muted); cursor: pointer; white-space: nowrap; }
 .tabs button[aria-selected="true"] { color: var(--nrv-ink); border-bottom-color: var(--nrv); }
+.tabcard .tabs { border-bottom: 0; gap: 8px; padding: 4px 12px 12px; margin: -4px -16px 0; align-items: center; flex-wrap: wrap; overflow: visible; }
+.tabcard.open .tabs { border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.tabcard .tabs .tab-logo { width: 30px; height: 30px; border-radius: 5px; margin-right: 4px; }
+.tabcard .tabs button { border: 1.5px solid #014B96; border-radius: 999px; padding: 7px 16px; color: #014B96; background: var(--panel); font-size: .84rem; transition: background .15s, color .15s; }
+.tabcard .tabs button:hover { background: var(--nrv-soft); }
+.tabcard .tabs button[aria-selected="true"] { background: #014B96; color: #fff; border-color: #014B96; }
+.tabcard .tabs button:focus-visible { outline: 2px solid #4f8fd0; outline-offset: 2px; }
+.tabcard .tabs .hint-tabs { margin-left: auto; align-self: center; font: .78rem var(--f-body); color: var(--muted); white-space: nowrap; }
 .scroll { overflow-x: auto; }
 .kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px 16px; margin-bottom: 8px; }
 .kv div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dotted var(--line); padding: 3px 0; font-size: .84rem; }
@@ -139,6 +156,23 @@ svg text { font-family: var(--f-num); }
 .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
 .col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.trio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+.trio > .reb-card { grid-column: 1 / -1; }
+.trio > .reb-card .chart > svg { max-width: 860px; margin: 0 auto; }
+.card h2 .zoom { margin-left: auto; border: 1px solid var(--line); background: var(--panel); color: var(--nrv-ink); border-radius: 6px; padding: 3px 9px; font: 600 .72rem var(--f-body); letter-spacing: .02em; text-transform: none; cursor: pointer; }
+.card h2 .zoom:hover { background: var(--nrv-soft); border-color: var(--nrv); }
+.trio > .card h2 { display: flex; align-items: center; gap: 8px; }
+:root { --nrv-logo: url("{{LOGO}}"); }
+.inputs > details > summary::before, .main .card > h2::before { content: ""; flex: none; display: inline-block; width: 18px; height: 18px; border-radius: 3px; background: var(--nrv-logo) center / contain no-repeat; }
+.main .card > h2::before { vertical-align: -3px; margin-right: 8px; }
+.trio > .card > h2::before { margin-right: 0; }
+.dlg.zoomdlg { width: min(1400px, 100%); }
+.zoom-bd { padding: 14px 18px; max-height: calc(100vh - 170px); overflow: auto; background: var(--panel); }
+.zoom-bd svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 200px); }
+.trio > .card { display: flex; flex-direction: column; }
+.trio > .card .chart { flex: 1; display: flex; align-items: center; }
+.trio > .card .chart > svg { width: 100%; height: auto; }
+@media (max-width: 900px) { .trio { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1150px) { .duo { grid-template-columns: minmax(0, 1fr); } }
 .card .lead { font-size: .8rem; color: var(--muted); margin: -4px 0 8px; }
 .chart svg { display: block; width: 100%; height: auto; }
@@ -281,11 +315,12 @@ svg text { font-family: var(--f-num); }
         <label class="f"><span>Ø equivalente <span class="unit">mm</span></span><input id="phiEq" type="number" step="1"></label>
         <label class="f"><span>Ø máx. agregado <span class="unit">mm</span></span><input id="dg" type="number" step="1"></label>
         <h4>Varões adotados (Ø mm // espaçamento cm)</h4>
-        <div class="f full"><span class="unit">AS1 principal do paramento (tardoz)</span><div class="bar"><select id="AS1d"></select><select id="AS1s"></select></div></div>
-        <div class="f full"><span class="unit">AS2 paramento (face exterior)</span><div class="bar"><select id="AS2d"></select><select id="AS2s"></select></div></div>
-        <div class="f full"><span class="unit">AS3 distribuição</span><div class="bar"><select id="AS3d"></select><select id="AS3s"></select></div></div>
-        <div class="f full"><span class="unit">AS4 sapata (inferior)</span><div class="bar"><select id="AS4d"></select><select id="AS4s"></select></div></div>
-        <div class="f full"><span class="unit">Armadura reduzida para dispensa de AS1</span><div class="bar"><select id="ASdd"></select><select id="ASds"></select></div></div>
+        <div class="f full"><span class="unit">AS1 principal do paramento (tardoz)</span><div class="bar"><select id="AS1d"></select><select id="AS1s"></select></div><div class="req" id="rq_AS1"></div></div>
+        <div class="f full"><span class="unit">AS2 paramento (face exterior)</span><div class="bar"><select id="AS2d"></select><select id="AS2s"></select></div><div class="req" id="rq_AS2"></div></div>
+        <div class="f full"><span class="unit">AS3 distribuição</span><div class="bar"><select id="AS3d"></select><select id="AS3s"></select></div><div class="req" id="rq_AS3"></div></div>
+        <div class="f full"><span class="unit">AS4 sapata (inferior)</span><div class="bar"><select id="AS4d"></select><select id="AS4s"></select></div><div class="req" id="rq_AS4"></div></div>
+        <div class="f full"><span class="unit">Armadura reduzida para dispensa de AS1</span><div class="bar"><select id="ASdd"></select><select id="ASds"></select></div><div class="req" id="rq_ASd"></div></div>
+        <div class="f full"><span class="unit">Verificações complementares</span><div class="reqsum" id="rqSum"></div></div>
       </div>
     </details>
   </form>
@@ -312,26 +347,33 @@ svg text { font-family: var(--f-num); }
         <div class="scroll"><table class="checks" id="tblCheck"></table></div>
       </section>
     </div>
-    <div class="duo">
+    <div class="trio">
       <section class="card">
-        <h2>Tensões no solo</h2>
+        <h2>Tensões no solo<button type="button" class="zoom" aria-label="Ampliar: tensões no solo">⤢ Ampliar</button></h2>
         <p class="lead">Distribuição linear sob a base, da biqueira (O) ao calcanhar.</p>
         <div class="chart" id="chSig"></div>
       </section>
       <section class="card">
-        <h2>Esforços no paramento</h2>
+        <h2>Esforços no paramento<button type="button" class="zoom" aria-label="Ampliar: esforços no paramento">⤢ Ampliar</button></h2>
         <p class="lead">Envolvente de cálculo ao longo da altura, a partir do topo.</p>
         <div class="chart" id="chPar"></div>
       </section>
+      <section class="card reb-card">
+        <h2>Armaduras dimensionadas<button type="button" class="zoom" aria-label="Ampliar: armaduras dimensionadas">⤢ Ampliar</button></h2>
+        <p class="lead">Corte do muro com os varões adotados, à escala. A vermelho, as armaduras que não cumprem.</p>
+        <div class="chart"><svg id="reb" viewBox="0 0 600 470" width="100%" role="img" aria-label="Desenho das armaduras do muro"></svg></div>
+      </section>
     </div>
-    <section class="card">
+    <section class="card tabcard">
       <div class="tabs" role="tablist">
-        <button type="button" role="tab" data-tab="est" aria-selected="true">Estático · EC7</button>
+        <img class="tab-logo" src="{{LOGO}}" alt="NRV">
+        <button type="button" role="tab" data-tab="est" aria-selected="false">Estático · EC7</button>
         <button type="button" role="tab" data-tab="sis" aria-selected="false">Sísmico · EC8</button>
         <button type="button" role="tab" data-tab="arm" aria-selected="false">Armaduras · EC2</button>
         <button type="button" role="tab" data-tab="notas" aria-selected="false">Pressupostos</button>
+        <span class="hint-tabs" id="tabHint">Carregue para ver o detalhe do cálculo</span>
       </div>
-      <div id="tab-est" role="tabpanel"></div>
+      <div id="tab-est" role="tabpanel" hidden></div>
       <div id="tab-sis" role="tabpanel" hidden></div>
       <div id="tab-arm" role="tabpanel" hidden></div>
       <div id="tab-notas" role="tabpanel" hidden></div>
@@ -358,6 +400,13 @@ svg text { font-family: var(--f-num); }
       <button type="button" class="btn ghost" id="dlgCancel">Cancelar</button>
       <button type="button" class="btn" id="dlgGo">Gerar relatório</button>
     </div>
+  </div>
+</div>
+<div class="dlg-bg" id="zoom" hidden>
+  <div class="dlg zoomdlg" role="dialog" aria-modal="true" aria-labelledby="zoomT">
+    <div class="dlg-hd"><img src="{{LOGO}}" alt=""><div><h2 id="zoomT"></h2><p>Vista ampliada.</p></div></div>
+    <div class="zoom-bd chart" id="zoomBody"></div>
+    <div class="dlg-ft"><span class="sp"></span><button type="button" class="btn" id="zoomClose">Fechar</button></div>
   </div>
 </div>
 <div class="dlg-bg" id="hlp" hidden>
@@ -512,7 +561,7 @@ function render() {
 
   drawWall(I, R); LAST = { I: I, R: R, f: f };
   try { renderCharts(I, R, f); } catch (e) { console.error(e); }
-  renderEst(I, R); renderSis(I, R, tipoF, govNome, govMin); renderArm(I, R); renderNotas();
+  renderEst(I, R); renderSis(I, R, tipoF, govNome, govMin); renderArm(I, R); renderNotas(); renderReq(I, R); drawRebar(I, R);
 }
 
 function renderEst(I, R) {
@@ -589,9 +638,12 @@ function renderArm(I, R) {
   s += tbl(['x (m)', 'M<sub>Ed</sub> (kN·m)', 'V<sub>Ed</sub> (kN)', 'V<sub>Rd,c</sub>', 'V<sub>Rd,c,min</sub>', 'd (m)', 'μ', 'ω', 'A<sub>s</sub> (cm²/m)', 'A<sub>s,min</sub>'],
     A.par.map(function (p) { return [nf(p.x, 3), nf(p.M), nf(p.V), nf(p.VRdc, 1), nf(p.VRdcmin, 1), nf(p.d, 3), nf(p.mu, 4), nf(p.w, 4), nf(p.As), nf(p.Asmin)]; }));
   var sp = A.sap;
-  s += '<h3>Sapata</h3><p class="note">Tensões STR (1,35·G + 1,5·Q): V = ' + nf(sp.Vstr, 1) + ' kN/m, M = ' + nf(sp.Mstr, 1) + ' kN·m/m, e = ' + nf(sp.e, 3) + ' m; σ biqueira ' + nf(sp.sT, 1) + ' kPa, σ calcanhar ' + nf(sp.sH, 1) + ' kPa.</p>';
-  s += tbl(['Armadura', 'M<sub>Ed</sub> (kN·m)', 'V<sub>Ed</sub> (kN)', 'V<sub>Rd,c</sub>', 'V<sub>Rd,c,min</sub>', 'd (m)', 'μ', 'ω', 'A<sub>s</sub> (cm²/m)', 'A<sub>s,min</sub>'],
-    [['Inferior (biqueira)', sp.inf], ['Superior (calcanhar)', sp.sup]].map(function (r) { var p = r[1]; return [r[0], nf(p.M), nf(p.V), nf(p.VRdc, 1), nf(p.VRdcmin, 1), nf(p.d, 3), nf(p.mu, 4), nf(p.w, 4), nf(p.As), nf(p.Asmin)]; }));
+  s += '<h3>Sapata</h3><p class="note">Envolvente de dois cenários STR, com reação linear do terreno e descolamento quando e &gt; B/6. Momentos e esforços transversos na secção do eixo do paramento.</p>';
+  var cn = function (id) { return id === 'fav' ? 'G favorável' : '1,35·G + 1,5·Q'; };
+  s += tbl(['Cenário', 'V (kN/m)', 'M (kN·m/m)', 'e (m)', 'σ biqueira (kPa)', 'σ calcanhar (kPa)', 'M<sub>biqueira</sub>', 'M<sub>calcanhar</sub>'],
+    sp.cenarios.map(function (c) { return [c.id === 'fav' ? 'G favorável (γ<sub>G</sub> = 1,0, sem q) + impulsos 1,35 / 1,5' : '1,35·G + 1,5·Q', nf(c.V, 1), nf(c.M, 1), nf(c.e, 3), nf(c.sT, 1), nf(c.sH, 1), nf(c.Minf), nf(c.Msup)]; }));
+  s += tbl(['Armadura', 'M<sub>Ed</sub> (kN·m)', 'Governa M', 'V<sub>Ed</sub> (kN)', 'Governa V', 'V<sub>Rd,c</sub>', 'V<sub>Rd,c,min</sub>', 'd (m)', 'μ', 'A<sub>s</sub> (cm²/m)', 'A<sub>s,min</sub>'],
+    [['Inferior (biqueira), AS4', sp.inf], ['Superior (calcanhar), AS1', sp.sup]].map(function (r) { var p = r[1]; return [r[0], nf(p.M), cn(p.govM), nf(p.V), cn(p.govV), nf(p.VRdc, 1), nf(p.VRdcmin, 1), nf(p.d, 3), nf(p.mu, 4), nf(p.As), nf(p.Asmin)]; }));
   s += '<h3>Armaduras adotadas</h3>';
   var lbl = function (b) { return 'Ø' + b.d + ' // ' + nf(b.s, b.s % 1 ? 1 : 0); };
   var rows = [['AS1 paramento (principal)', A.AS1, I.AS1], ['AS2 paramento = AS1/4', A.AS2, I.AS2], ['AS3 distribuição = AS1/4', A.AS3, I.AS3], ['AS4 sapata', A.AS4, I.AS4]].map(function (r) {
@@ -609,11 +661,109 @@ function renderArm(I, R) {
   $('tab-arm').innerHTML = s;
 }
 
+function renderReq(I, R) {
+  var A = R.arm, st = function (ok) { return '<span class="st ' + (ok ? 'ok' : 'ko') + '">' + (ok ? 'OK' : 'KO') + '</span>'; };
+  ['AS1', 'AS2', 'AS3', 'AS4'].forEach(function (k) {
+    var a = A[k]; $('rq_' + k).innerHTML = '<span>Necessária <b>' + nf(a.req) + '</b></span><span>Adotada <b>' + nf(a.prov) + '</b> cm²/m</span>' + st(a.prov >= a.req);
+  });
+  var okD = A.disp.MRd > 0;
+  $('rq_ASd').innerHTML = '<span>Adotada <b>' + nf(A.disp.As) + '</b> cm²/m</span><span>M<sub>Rd</sub> <b>' + nf(A.disp.MRd, 1) + '</b> kN·m</span><span>AS1 completa até <b>' + nf(A.disp.H, 1) + '</b> m</span>';
+  var F = A.fend;
+  var rows = [
+    ['AST paramento (esforço transverso)', A.ASTpar === null ? 'Não necessária' : nf(A.ASTpar) + ' cm²/m', A.ASTpar === null],
+    ['AST sapata (esforço transverso)', A.ASTsap === null ? 'Não necessária' : nf(A.ASTsap) + ' cm²/m', A.ASTsap === null],
+    ['A<sub>s,mín</sub> fendilhação ≤ AS1', nf(F.AsminF) + ' cm²', F.AsminFOK],
+    ['w<sub>k</sub> ≤ w<sub>máx</sub> = ' + nf(I.wmax, 2) + ' mm', nf(F.wk, 3) + ' mm', F.wkOK]];
+  $('rqSum').innerHTML = rows.map(function (r) { return '<div><span>' + r[0] + '</span><b style="margin-left:auto;white-space:nowrap">' + r[1] + '</b>' + st(r[2]) + '</div>'; }).join('');
+}
+
 function renderNotas() {
   var t = function (head, rows) { return '<div class="scroll"><table class="checks press"><tr><th>' + head[0] + '</th><th>' + head[1] + '</th></tr>' + rows.map(function (n) { return '<tr><td>' + n[0] + '</td><td>' + n[1].replace(/</g, '&lt;') + '</td></tr>'; }).join('') + '</table></div>'; };
   $('tab-notas').innerHTML = NRVReport.PRESSUPOSTOS.map(function (g) { return '<h3>' + g[0] + '</h3>' + t(['Aspeto', 'Pressuposto'], g[1]); }).join('') +
     '<h3>Normas e Eurocódigos</h3>' + t(['Norma', 'Título'], NRVReport.NORMAS);
 }
+
+// ---------- Desenho das armaduras ----------
+function rebarSVG(I, R) {
+  var A = R.arm, g = R.geo, Bs = g.Bs, H1 = I.H1, H2 = I.H2, c = I.cob, E = g.E;
+  var C3 = Math.max(0, I.C3 || 0), hasD = C3 > 0 && I.C2 > 0;
+  var Wv = 600, Hv = 470, mL = 46, mR = 210, mT = 24, mB = 44;
+  var x0 = -0.15, x1 = Bs + 0.15, y0 = -(hasD ? C3 : 0) - 0.12, y1 = H1 + H2 + 0.12;
+  var sc = Math.min((Wv - mL - mR) / (x1 - x0), (Hv - mT - mB) / (y1 - y0));
+  var ox = mL + ((Wv - mL - mR) - sc * (x1 - x0)) / 2 - sc * x0, oy = Hv - mB - ((Hv - mT - mB) - sc * (y1 - y0)) / 2 + sc * y0;
+  var X = function (x) { return ox + x * sc; }, Y = function (y) { return oy - y * sc; };
+  var f1 = function (v) { return v.toFixed(1); };
+  var P = function (pts) { return pts.map(function (p) { return f1(X(p[0])) + ',' + f1(Y(p[1])); }).join(' '); };
+  var bar = function (b) { return 'Ø' + b.d + '//' + nf(b.s, b.s % 1 ? 1 : 0); };
+  var okc = 'var(--nrv)', koc = 'var(--ko)';
+  var col = function (k) { return A[k].prov >= A[k].req ? okc : koc; };
+  var sw = function (d) { return Math.max(1.4, Math.min(3.2, d / 6)); };
+  var xb = function (y) { return I.A + I.B - E * (y - H2) / H1; }; // face do tardoz
+  var s = '';
+  // betão
+  s += '<polygon points="' + P(R.cg.polyMuro) + '" fill="var(--conc)" fill-opacity=".35" stroke="var(--fg)" stroke-width="1.4" stroke-linejoin="round"/>';
+  // linhas de recobrimento
+  var ci = c, top = H1 + H2;
+  // AS4: inferior da sapata, com dobras
+  var yI = ci, yS = H2 - ci, hk = Math.min(H2 - 2 * ci, 0.25);
+  s += '<polyline points="' + P([[ci, yI + hk], [ci, yI], [Bs - ci, yI], [Bs - ci, yI + hk]]) + '" fill="none" stroke="' + col('AS4') + '" stroke-width="' + sw(I.AS4.d) + '" stroke-linejoin="round"/>';
+  // AS1: tardoz até H e superior do calcanhar
+  var Hd = Math.min(H1, A.disp.H), yH = H2 + Hd;
+  s += '<polyline points="' + P([[xb(yH) - ci, yH], [xb(H2) - ci, yS], [Bs - ci, yS], [Bs - ci, yS - hk]]) + '" fill="none" stroke="' + col('AS1') + '" stroke-width="' + sw(I.AS1.d) + '" stroke-linejoin="round"/>';
+  // armadura reduzida: do topo até H − lb (sobreposição lb)
+  var yR = Math.max(H2, yH - A.lb), dx = 3.2 / sc;
+  s += '<polyline points="' + P([[xb(top - ci) - ci - dx, top - ci], [xb(yR) - ci - dx, yR]]) + '" fill="none" stroke="var(--s3)" stroke-width="' + sw(I.ASd.d) + '"/>';
+  // AS2: face exterior, dobrada para a biqueira
+  var xF = I.A + ci, lt = Math.min(Math.max(0.2, I.A - ci), 0.35);
+  s += '<polyline points="' + P([[xF, top - ci], [xF, yI + 0.04], [Math.max(ci + 0.04, xF - lt), yI + 0.04]]) + '" fill="none" stroke="' + col('AS2') + '" stroke-width="' + sw(I.AS2.d) + '" stroke-linejoin="round"/>';
+  // ligação no topo (cavalete) entre faces
+  s += '<polyline points="' + P([[xF, top - ci], [xb(top - ci) - ci - dx, top - ci]]) + '" fill="none" stroke="var(--s3)" stroke-width="' + sw(I.ASd.d) + '" stroke-dasharray="1 0"/>';
+  // AS3: pontos (varões de distribuição) nas duas faces e na sapata
+  var st = I.AS3.s / 100, r3 = Math.max(1.8, Math.min(3, I.AS3.d / 5)), c3 = col('AS3');
+  for (var y = H2 + st; y < top - ci - 0.02; y += st) {
+    s += '<circle cx="' + f1(X(xF) + 3.5) + '" cy="' + f1(Y(y)) + '" r="' + r3 + '" fill="' + c3 + '"/>';
+    s += '<circle cx="' + f1(X(xb(y) - ci) - 3.5 - (y > yR ? 3.2 : 0)) + '" cy="' + f1(Y(y)) + '" r="' + r3 + '" fill="' + c3 + '"/>';
+  }
+  for (var x = ci + st / 2; x < Bs - ci; x += st) {
+    s += '<circle cx="' + f1(X(x)) + '" cy="' + f1(Y(yI) - 3.5) + '" r="' + r3 + '" fill="' + c3 + '"/>';
+    if (x > I.A + I.B) s += '<circle cx="' + f1(X(x)) + '" cy="' + f1(Y(yS) + 3.5) + '" r="' + r3 + '" fill="' + c3 + '"/>';
+  }
+  // cota H (AS1 completa) e lb
+  var xd = X(xb(H2)) + 16;
+  var dim = function (xx, ya, yb, t) {
+    return '<line x1="' + f1(xx) + '" x2="' + f1(xx) + '" y1="' + f1(ya) + '" y2="' + f1(yb) + '" stroke="var(--fg)" stroke-width=".8"/>' +
+      '<line x1="' + f1(xx - 3) + '" x2="' + f1(xx + 3) + '" y1="' + f1(ya + 3) + '" y2="' + f1(ya - 3) + '" stroke="var(--fg)"/><line x1="' + f1(xx - 3) + '" x2="' + f1(xx + 3) + '" y1="' + f1(yb + 3) + '" y2="' + f1(yb - 3) + '" stroke="var(--fg)"/>' +
+      '<text x="' + f1(xx + 5) + '" y="' + f1((ya + yb) / 2 + 4) + '" font-size="12" fill="var(--fg)" paint-order="stroke" stroke="var(--panel)" stroke-width="3">' + t + '</text>';
+  };
+  s += dim(xd, Y(H2), Y(yH), 'H = ' + nf(Hd, 2) + ' m');
+  // recobrimento
+  s += '<text x="' + f1(X(0)) + '" y="' + f1(Y(y0) + 22) + '" font-size="12" fill="var(--muted)">Recobrimento c = ' + nf(c * 100, 1) + ' cm · l<tspan font-size="8" dy="2">b</tspan><tspan dy="-2"> = ' + nf(A.lb, 2) + ' m</tspan></text>';
+  // etiquetas na coluna da direita, com chamadas
+  var LX = Wv - mR + 26;
+  var labs = [
+    { k: 'ASd', t: 'Reduzida ' + bar(I.ASd), sub: 'acima de H · ' + nf(A.disp.As) + ' cm²/m', c: 'var(--s3)', px: X(xb(top - 0.35 * H1) - ci) - 3.2, py: Y(top - 0.35 * H1) },
+    { k: 'AS3', t: 'AS3 ' + bar(I.AS3), sub: nf(A.AS3.prov) + (A.AS3.prov >= A.AS3.req ? ' ≥ ' : ' &lt; ') + nf(A.AS3.req) + ' cm²/m', c: c3, ok: A.AS3.prov >= A.AS3.req, px: X(xb(H2 + 2.5 * st) - ci) - 3.5, py: Y(H2 + 2.5 * st) },
+    { k: 'AS1', t: 'AS1 ' + bar(I.AS1), sub: nf(A.AS1.prov) + (A.AS1.prov >= A.AS1.req ? ' ≥ ' : ' &lt; ') + nf(A.AS1.req) + ' cm²/m', c: col('AS1'), ok: A.AS1.prov >= A.AS1.req, px: X(Bs - ci - 0.25 * (Bs - I.A - I.B)), py: Y(yS) },
+    { k: 'AS4', t: 'AS4 ' + bar(I.AS4), sub: nf(A.AS4.prov) + (A.AS4.prov >= A.AS4.req ? ' ≥ ' : ' &lt; ') + nf(A.AS4.req) + ' cm²/m', c: col('AS4'), ok: A.AS4.prov >= A.AS4.req, px: X(Bs - ci - 0.12 * Bs), py: Y(yI) }
+  ];
+  var labL = { t: 'AS2 ' + bar(I.AS2), sub: nf(A.AS2.prov) + (A.AS2.prov >= A.AS2.req ? ' ≥ ' : ' &lt; ') + nf(A.AS2.req) + ' cm²/m', c: col('AS2'), ok: A.AS2.prov >= A.AS2.req, px: X(xF), py: Y(H2 + 0.6 * H1) };
+  labs.forEach(function (l) { l.ly = l.py; });
+  labs.sort(function (a, b) { return a.ly - b.ly; });
+  for (var i = 1; i < labs.length; i++) if (labs[i].ly - labs[i - 1].ly < 34) labs[i].ly = labs[i - 1].ly + 34;
+  var over = labs[labs.length - 1].ly - (Hv - mB); if (over > 0) labs.forEach(function (l) { l.ly -= over; });
+  var tag = function (ok) { return ok === undefined ? '' : (ok ? ' ✓' : ' ✗'); };
+  labs.forEach(function (l) {
+    s += '<polyline points="' + f1(l.px) + ',' + f1(l.py) + ' ' + f1(LX - 8) + ',' + f1(l.ly) + ' ' + f1(LX - 2) + ',' + f1(l.ly) + '" fill="none" stroke="' + l.c + '" stroke-width=".8"/><circle cx="' + f1(l.px) + '" cy="' + f1(l.py) + '" r="2.2" fill="' + l.c + '"/>';
+    s += '<text x="' + LX + '" y="' + f1(l.ly - 1) + '" font-size="13.5" font-weight="700" fill="' + l.c + '">' + l.t + tag(l.ok) + '</text><text x="' + LX + '" y="' + f1(l.ly + 14) + '" font-size="12" fill="var(--muted)">' + l.sub + '</text>';
+  });
+  // AS2 à esquerda (texto vertical ao lado da face exterior)
+  var lxL = X(xF) - 12;
+  s += '<line x1="' + f1(X(xF)) + '" x2="' + f1(lxL + 3) + '" y1="' + f1(labL.py) + '" y2="' + f1(labL.py) + '" stroke="' + labL.c + '" stroke-width=".8"/>';
+  s += '<text x="' + f1(lxL) + '" y="' + f1(labL.py) + '" font-size="13.5" font-weight="700" fill="' + labL.c + '" text-anchor="middle" transform="rotate(-90 ' + f1(lxL) + ' ' + f1(labL.py) + ')">' + labL.t + tag(labL.ok) + '</text>';
+  s += '<text x="' + f1(lxL - 15) + '" y="' + f1(labL.py) + '" font-size="12" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 ' + f1(lxL - 15) + ' ' + f1(labL.py) + ')">' + labL.sub + '</text>';
+  return s;
+}
+function drawRebar(I, R) { var el = $('reb'); if (el) el.innerHTML = rebarSVG(I, R); }
 
 // ---------- Desenho ----------
 function drawWall(I, R) { $('dwg').innerHTML = wallSVG(I, R); }
@@ -856,10 +1006,25 @@ function renderCharts(I, R, f) {
 // ---------- Eventos ----------
 document.querySelectorAll('.tabs button').forEach(function (b) {
   b.addEventListener('click', function () {
-    document.querySelectorAll('.tabs button').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
-    ['est', 'sis', 'arm', 'notas'].forEach(function (t) { $('tab-' + t).hidden = t !== b.dataset.tab; });
+    var close = b.getAttribute('aria-selected') === 'true';
+    document.querySelectorAll('.tabs button').forEach(function (x) { x.setAttribute('aria-selected', !close && x === b ? 'true' : 'false'); });
+    ['est', 'sis', 'arm', 'notas'].forEach(function (t) { $('tab-' + t).hidden = close || t !== b.dataset.tab; });
+    b.closest('.tabcard').classList.toggle('open', !close);
+    $('tabHint').textContent = close ? 'Carregue para ver o detalhe do cálculo' : 'Carregue outra vez para fechar';
   });
 });
+var zoomFocus = null;
+document.addEventListener('click', function (e) {
+  var z = e.target.closest && e.target.closest('.zoom'); if (!z) return;
+  var card = z.closest('.card'), svg = card.querySelector('.chart svg'); if (!svg) return;
+  $('zoomT').textContent = card.querySelector('h2').firstChild.textContent;
+  $('zoomBody').innerHTML = ''; var c = svg.cloneNode(true); c.removeAttribute('id'); c.removeAttribute('style'); $('zoomBody').appendChild(c);
+  zoomFocus = z; $('zoom').hidden = false; $('zoomClose').focus();
+});
+function closeZoom() { $('zoom').hidden = true; $('zoomBody').innerHTML = ''; if (zoomFocus) zoomFocus.focus(); }
+$('zoomClose').addEventListener('click', closeZoom);
+$('zoom').addEventListener('click', function (e) { if (e.target === $('zoom')) closeZoom(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('zoom').hidden) closeZoom(); });
 $('tblCheck').addEventListener('change', function (e) {
   var t = e.target; if (!t || t.type !== 'checkbox') return;
   var nr = Object.assign({}, REL);
@@ -886,6 +1051,11 @@ render();
 // ---------- Relatórios ----------
 var LOGO_B64 = '{{LOGO_HD_B64}}', GLYPH_B64 = '{{GLYPH_HD_B64}}', FONT_R = '{{FONT_R}}', FONT_B = '{{FONT_B}}';
 var EXPORT_COLORS = { soil: '#c9a46a', 'soil-2': '#e8d6b4', conc: '#a7b1bd', fg: '#15202e', muted: '#5a6779', nrv: '#014B96', 'nrv-ink': '#013a75', panel: '#ffffff', water: '#2f7fd1' };
+function rebExport() {
+  var cs = getComputedStyle(document.documentElement);
+  var inner = rebarSVG(LAST.I, LAST.R).replace(/var\(--([a-z0-9-]+)\)/g, function (m, k) { return (cs.getPropertyValue('--' + k) || '').trim() || EXPORT_COLORS[k] || '#15202e'; });
+  return { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 470" width="600" height="470" font-family="Arial, Helvetica, sans-serif">' + inner + '</svg>', w: 600, h: 470 };
+}
 function exportSVG() {
   var inner = wallSVG(LAST.I, LAST.R).replace(/var\(--([a-z0-9-]+)\)/g, function (m, k) { return EXPORT_COLORS[k] || '#15202e'; });
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 430" width="520" height="430" font-family="Arial, Helvetica, sans-serif">' + inner + '</svg>';
@@ -948,7 +1118,7 @@ async function exportar(fmt, opts) {
     var meta = metaNow();
     var M = NRVReport.build(LAST.I, LAST.R, LAST.f, meta, MUN, opts);
     if (!M.sections.length) throw new Error('não escolheu nenhuma secção');
-    var srcs = { seccao: { svg: exportSVG(), w: 520, h: 430 }, sig: chartSVG('chSig'), par: chartSVG('chPar') }, figs = {}, data, ext = fmt;
+    var srcs = { seccao: { svg: exportSVG(), w: 520, h: 430 }, sig: chartSVG('chSig'), par: chartSVG('chPar'), reb: rebExport() }, figs = {}, data, ext = fmt;
     var used = {}; M.sections.forEach(function (sc) { sc.blocks.forEach(function (b) { if (b.t === 'img' && srcs[b.key]) used[b.key] = true; }); });
     M.sections.forEach(function (sc) { sc.blocks = sc.blocks.filter(function (b) { return b.t !== 'img' || used[b.key]; }); });
     for (var k in used) figs[k] = fmt === 'html' ? { svg: srcs[k].svg } : await svgToPng(srcs[k].svg, 4, srcs[k].w, srcs[k].h);
@@ -972,7 +1142,7 @@ var GRUPOS = [
   ['Gráficos', [['grSig', 'Tensões no solo'], ['grPar', 'Esforços no paramento']]],
   ['Estático (EC7)', [['pesos', 'Pesos próprios e braços'], ['c1D', 'Combinação 1, detalhe'], ['c2D', 'Combinação 2, detalhe'], ['equD', 'Derrubamento (EQU), detalhe']]],
   ['Sísmico (EC8)', [['acao', 'Ação sísmica'], ['impulsos', 'Impulsos e centros de gravidade'], ['kvpD', 'Esforços e verificações kv +, detalhe'], ['kvmD', 'Esforços e verificações kv −, detalhe'], ['anexoF', 'Detalhe do Anexo F'], ['opcoesDesl', 'Efeito do passivo e do dente no deslizamento']], 'sis'],
-  ['Armaduras (EC2)', [['armEsf', 'Esforços e cálculo (paramento e sapata)'], ['armAdot', 'Armaduras adotadas'], ['fend', 'Controlo da fendilhação']]]
+  ['Armaduras (EC2)', [['armDes', 'Desenho das armaduras'], ['armEsf', 'Esforços e cálculo (paramento e sapata)'], ['armAdot', 'Armaduras adotadas'], ['fend', 'Controlo da fendilhação']]]
 ];
 var OPT_KEY = KEY + '-relatorio';
 (function () {

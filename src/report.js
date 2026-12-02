@@ -53,7 +53,7 @@ var NRVReport = (function () {
     ['Betão armado (EC2)', [
       ['Materiais', 'fcd = fck/1,5; aço A500 com fyd = 500/1,15 = 434,8 MPa; Es = 210 GPa. Propriedades do betão pelo Quadro 3.1.'],
       ['Esforços no paramento', 'Envolvente de 1,35·G + 1,5·Q e das situações sísmicas (+kv e −kv), em quatro secções (H1/4 a H1). Impulsos com Ka obtido com γφ\' = 1,1.'],
-      ['Esforços na sapata', 'Combinação STR 1,35·G + 1,5·Q, com tensões lineares no terreno; biqueira (armadura inferior) e calcanhar (armadura superior).'],
+      ['Esforços na sapata', 'Envolvente de dois cenários STR: 1,35·G + 1,5·Q, e peso favorável (γG = 1,0, sem sobrecarga sobre o calcanhar) com os impulsos majorados por 1,35 e 1,5. Tensões lineares no terreno, com descolamento quando e > B/6. Biqueira (AS4, armadura inferior) e calcanhar (AS1, armadura superior); indica-se o cenário que governa.'],
       ['Flexão', 'Retângulo simplificado: ω = (1 − √(1 − 2,42·μ))/1,21; As,min = 0,26·fctm/fyk·b·d.'],
       ['Esforço transverso', 'Sem armadura específica se VEd ≤ VRd,c = 0,18/1,5·k·(100·ρl·fck)^(1/3)·b·d, com mínimo VRd,c,min = 0,035·k^1,5·√fck·b·d.'],
       ['Armaduras secundárias', 'AS2 (face exterior do paramento) e AS3 (distribuição) iguais a 1/4 de AS1.'],
@@ -219,15 +219,19 @@ var NRVReport = (function () {
     // EC2
     var sp = A.sap, F = A.fend;
     S.push({ title: 'Armaduras (EC2)', blocks: [
+      { k: 'armDes', t: 'h', text: 'Desenho das armaduras' },
+      { k: 'armDes', t: 'img', key: 'reb', caption: 'Corte do muro com as armaduras adotadas (à escala). A vermelho, as armaduras que não cumprem.' },
       { k: 'armEsf', t: 'kv', rows: [['fck', nf(A.bt.fck, 0) + ' MPa'], ['fctm', nf(A.bt.fctm, 1) + ' MPa'], ['Ecm', nf(A.bt.Ec, 0) + ' GPa'], ['fyd', nf(A.fyd / 1000, 1) + ' MPa'], ['k paramento / sapata', nf(A.kPar, 3) + ' / ' + nf(A.kSap, 3)]] },
       { k: 'armEsf', t: 'h', text: 'Paramento' },
       { k: 'armEsf', t: 'p', text: 'x medido a partir do topo do paramento. Envolvente de 1,35·G + 1,5·Q e das duas combinações sísmicas.' },
       { k: 'armEsf', t: 'table', head: ['x (m)', 'MEd (kN·m)', 'VEd (kN)', 'VRd,c', 'VRd,c,min', 'd (m)', 'μ', 'As (cm²/m)', 'As,min'], num: [0, 1, 2, 3, 4, 5, 6, 7, 8], widths: [10, 12, 11, 11, 12, 10, 10, 13, 11],
         rows: A.par.map(function (p) { return [nf(p.x, 3), nf(p.M), nf(p.V), nf(p.VRdc, 1), nf(p.VRdcmin, 1), nf(p.d, 3), nf(p.mu, 4), nf(p.As), nf(p.Asmin)]; }) },
       { k: 'armEsf', t: 'h', text: 'Sapata' },
-      { k: 'armEsf', t: 'p', text: 'Combinação STR 1,35·G + 1,5·Q: V = ' + nf(sp.Vstr, 1) + ' kN/m, M = ' + nf(sp.Mstr, 1) + ' kN·m/m, e = ' + nf(sp.e, 3) + ' m, σ biqueira = ' + nf(sp.sT, 1) + ' kPa, σ calcanhar = ' + nf(sp.sH, 1) + ' kPa.' },
-      { k: 'armEsf', t: 'table', head: ['Armadura', 'MEd (kN·m)', 'VEd (kN)', 'VRd,c', 'VRd,c,min', 'd (m)', 'μ', 'As (cm²/m)', 'As,min'], num: [1, 2, 3, 4, 5, 6, 7, 8], widths: [16, 11, 10, 10, 12, 9, 10, 12, 10],
-        rows: [['Inferior', sp.inf], ['Superior', sp.sup]].map(function (r) { var p = r[1]; return [r[0], nf(p.M), nf(p.V), nf(p.VRdc, 1), nf(p.VRdcmin, 1), nf(p.d, 3), nf(p.mu, 4), nf(p.As), nf(p.Asmin)]; }) },
+      { k: 'armEsf', t: 'p', text: 'Envolvente de dois cenários STR: 1,35·G + 1,5·Q, e G favorável (γG = 1,0, sem sobrecarga sobre o calcanhar) com os impulsos majorados por 1,35 e 1,5. Reação linear do terreno, com descolamento quando e > B/6. Esforços na secção do eixo do paramento.' },
+      { k: 'armEsf', t: 'table', head: ['Cenário', 'V (kN/m)', 'M (kN·m/m)', 'e (m)', 'σ biqueira (kPa)', 'σ calcanhar (kPa)', 'M biqueira', 'M calcanhar'], num: [1, 2, 3, 4, 5, 6, 7], widths: [24, 10, 11, 9, 12, 12, 11, 11],
+        rows: sp.cenarios.map(function (c) { return [c.id === 'fav' ? 'G favorável + impulsos' : '1,35·G + 1,5·Q', nf(c.V, 1), nf(c.M, 1), nf(c.e, 3), nf(c.sT, 1), nf(c.sH, 1), nf(c.Minf), nf(c.Msup)]; }) },
+      { k: 'armEsf', t: 'table', head: ['Armadura', 'MEd (kN·m)', 'Governa M', 'VEd (kN)', 'Governa V', 'VRd,c', 'd (m)', 'As (cm²/m)', 'As,min'], num: [1, 3, 5, 6, 7, 8], widths: [16, 11, 14, 10, 14, 9, 8, 10, 8],
+        rows: [['Inferior (AS4)', sp.inf], ['Superior (AS1)', sp.sup]].map(function (r) { var p = r[1], g = function (id) { return id === 'fav' ? 'G favorável' : '1,35G+1,5Q'; }; return [r[0], nf(p.M), g(p.govM), nf(p.V), g(p.govV), nf(Math.max(p.VRdc, p.VRdcmin), 1), nf(p.d, 3), nf(p.As), nf(p.Asmin)]; }) },
       { k: 'armAdot', t: 'h', text: 'Armaduras adotadas' },
       { k: 'armAdot', t: 'table', head: ['Armadura', 'Necessária (cm²/m)', 'Adotada', 'Área (cm²/m)', ''], num: [1, 3], status: 4, widths: [34, 20, 18, 18, 10], rows: [
         ['AS1 paramento, principal', nf(A.AS1.req), bar(I.AS1), nf(A.AS1.prov), ok(A.AS1.prov >= A.AS1.req)],
